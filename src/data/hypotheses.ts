@@ -34,6 +34,7 @@ import * as solubility from '../engines/solubility'
 import * as aspirin from '../engines/synthesisOfAspirin'
 import * as weakBase from '../engines/weakBaseStrongAcidTitration'
 import * as zeeman from '../engines/zeemanEffect'
+import { GRADE6_HYPOTHESIS_SPECS } from './hypotheses.grade6'
 
 /**
  * What a student can change and predict in each experiment, and how the
@@ -781,6 +782,8 @@ export const HYPOTHESIS_SPECS: Record<string, HypothesisSpec> = Object.fromEntri
     rcCharging,
     rcDischarging,
     archimedesPrinciple,
+    // Physics — Grade 6
+    ...GRADE6_HYPOTHESIS_SPECS,
     // Chemistry
     titration,
     reactionRate,

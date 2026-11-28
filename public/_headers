@@ -11,6 +11,14 @@
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
 
+# The original chemistry Virtual Laboratory (Chemistry -> Virtual Laboratory) runs from
+# /vlab/ inside a same-site iframe, so only these pages may be framed, and only by EduLab.
+# Its files are not content-hashed, so they are cached for a day rather than forever.
+/vlab/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
   Content-Type: application/javascript; charset=utf-8

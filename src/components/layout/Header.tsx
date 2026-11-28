@@ -14,6 +14,7 @@ const NAV = [
   { to: '/physics', key: 'physics' },
   { to: '/chemistry', key: 'chemistry' },
   { to: '/biology', key: 'biology' },
+  { to: '/equipment', key: 'equipment' },
   { to: '/about', key: 'about' },
   { to: '/impact', key: 'impact' },
 ] as const

@@ -48,6 +48,11 @@ interface Props {
   guide: ExperimentGuide
   keys: PresenterKeys
   notice?: ReactNode
+  /**
+   * Optional lesson block shown under the title, before the hypothesis stage: learning goals,
+   * key terms and the equipment list (used by the Grade 6 experiments).
+   */
+  lesson?: ReactNode
   /** Current parameters, saved with the user's progress when they mark the experiment complete. */
   progressSettings?: ProgressSettings
   /** Optional 0–100 score for the run (e.g. from a knowledge check); the best one is kept. */
@@ -128,6 +133,7 @@ function StandardLayout({
   formula,
   guide,
   notice,
+  lesson,
   progressSettings,
   score,
   onComplete,
@@ -185,6 +191,7 @@ function StandardLayout({
       <div className="mt-5 empty:hidden">
         <RoomBar experiment={e} following={following} statusId={roomStatusId} />
       </div>
+      {lesson && <div className="mt-5">{lesson}</div>}
       {hypothesis.banner && <div className="mt-5">{hypothesis.banner}</div>}
       {notice && <div className="mt-5">{notice}</div>}
 

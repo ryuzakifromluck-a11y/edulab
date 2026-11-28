@@ -1,4 +1,8 @@
 {
+  "archimedes-force": {
+    "input": "256790091b71",
+    "png": "7a9d1a7bb873"
+  },
   "archimedes-principle": {
     "input": "8727445651b4",
     "png": "2d14def9c7e5"
@@ -19,6 +23,10 @@
     "input": "762f4b4c6030",
     "png": "d664e568b8c8"
   },
+  "circuit-builder": {
+    "input": "efa4bf3dbd04",
+    "png": "0d94ca77acdc"
+  },
   "default": {
     "input": "4e67c8b8cdcd",
     "png": "f21d08e64fbd"
@@ -30,6 +38,10 @@
   "diels-alder-reaction": {
     "input": "f14ba75b0dbe",
     "png": "36cecaf8dc59"
+  },
+  "diffusion-liquids": {
+    "input": "a22fce1f61b7",
+    "png": "bd6742c712d0"
   },
   "dilution": {
     "input": "ede1b390a78d",
@@ -59,6 +71,10 @@
     "input": "93f9a42a7dcb",
     "png": "68fe89f8dd13"
   },
+  "force-dynamometer": {
+    "input": "fc2b52cbd472",
+    "png": "20b3999760c7"
+  },
   "gc-ms-analysis": {
     "input": "f376ac350b25",
     "png": "7bc591be75e2"
@@ -79,9 +95,17 @@
     "input": "3a29c50882e0",
     "png": "a928fb0d13d8"
   },
+  "lever-equilibrium": {
+    "input": "b047923b3e7f",
+    "png": "96db5a03d205"
+  },
   "logo": {
     "input": "9711539556b2",
     "png": "a06fa8d998f7"
+  },
+  "mass-balance": {
+    "input": "c7f7613def91",
+    "png": "17361008f9cc"
   },
   "newtons-laws": {
     "input": "a7a30d635cd5",
@@ -106,6 +130,10 @@
   "physics": {
     "input": "4c8e1fbda376",
     "png": "b3632d3e8891"
+  },
+  "plane-mirror-reflection": {
+    "input": "6d5b80a9ec76",
+    "png": "2ec7d3ce87d8"
   },
   "projectile-motion": {
     "input": "951cf84ce927",
@@ -135,6 +163,10 @@
     "input": "7c37d6639f01",
     "png": "773c958623df"
   },
+  "solid-density": {
+    "input": "7c9b45fb9c2a",
+    "png": "43dfdd567dab"
+  },
   "solubility": {
     "input": "20d9cfcabd76",
     "png": "68ef30a45279"
@@ -142,6 +174,10 @@
   "synthesis-of-aspirin": {
     "input": "3c4d7709ef1d",
     "png": "835afc9d8afa"
+  },
+  "temperature-thermometer": {
+    "input": "59bfdfb3ff40",
+    "png": "01d989c0d86a"
   },
   "titration": {
     "input": "c52c3474ff89",

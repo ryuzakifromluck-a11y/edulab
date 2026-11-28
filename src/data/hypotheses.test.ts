@@ -93,8 +93,11 @@ describe('hypothesis specs follow the physics and chemistry', () => {
 })
 
 describe('hypothesis coverage', () => {
+  // Open-ended sandboxes have no single variable to predict, so they skip the hypothesis stage.
+  const SANDBOXES = new Set(['circuit-builder'])
+
   it('every available experiment has a hypothesis stage', () => {
-    const missing = EXPERIMENTS.filter((e) => e.status === 'available' && !HYPOTHESIS_SPECS[e.id]).map((e) => e.id)
+    const missing = EXPERIMENTS.filter((e) => e.status === 'available' && !SANDBOXES.has(e.id) && !HYPOTHESIS_SPECS[e.id]).map((e) => e.id)
     expect(missing).toEqual([])
   })
 

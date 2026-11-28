@@ -52,15 +52,16 @@ export function ogImageUrl(origin: string, path: string): string {
 }
 
 /** Static routes worth indexing, in sitemap order. Experiments are added from the catalog. */
-const STATIC_PATHS = ['/', ...SUBJECTS.map((s) => `/${s}`), '/chemistry/items', '/about', '/impact']
+const STATIC_PATHS = ['/', ...SUBJECTS.map((s) => `/${s}`), '/equipment', '/chemistry/lab', '/about', '/impact']
 
 /** Every indexable path: static pages plus each experiment that can actually be run. */
 export function sitemapPaths(): string[] {
   const experiments = EXPERIMENTS.filter((e) => e.status === 'available')
     .sort((a, b) => SUBJECTS.indexOf(a.subject) - SUBJECTS.indexOf(b.subject) || a.order - b.order)
     .map(experimentPath)
-  const subjectPages = 1 + SUBJECTS.length
-  return [...STATIC_PATHS.slice(0, subjectPages), ...experiments, ...STATIC_PATHS.slice(subjectPages)]
+  // Home, the subject pages and the equipment catalogue come before the experiments.
+  const leadPages = 2 + SUBJECTS.length
+  return [...STATIC_PATHS.slice(0, leadPages), ...experiments, ...STATIC_PATHS.slice(leadPages)]
 }
 
 const normalizePath = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/') || '/'
@@ -188,16 +189,39 @@ export function resolvePageMeta(pathname: string, t: Translate, origin: string, 
       jsonLd: [breadcrumbs(origin, [{ name: SITE_NAME, path: '/' }, { name: t(`nav.${subject}`), path }])],
     }
   }
-  if (subject === 'chemistry' && second === 'items' && !rest.length) {
+  if (subject === 'chemistry' && second === 'lab' && !rest.length) {
     return {
-      ...page(t('chemItems.metaTitle'), t('chemItems.metaDescription')),
+      ...page(t('vlab.metaTitle'), t('vlab.metaDescription')),
       image: ogImagePath(subject),
-      imageAlt: t('chemItems.metaTitle'),
+      imageAlt: t('vlab.metaTitle'),
       jsonLd: [
         breadcrumbs(origin, [
           { name: SITE_NAME, path: '/' },
           { name: t('nav.chemistry'), path: '/chemistry' },
-          { name: t('subject.tabs.items'), path },
+          { name: t('subject.tabs.lab'), path },
+        ]),
+      ],
+    }
+  }
+  if (subject === 'physics' && second === 'lab' && !rest.length) {
+    // Third-party lab kept out of search: titled, but not indexed and not in the sitemap.
+    return {
+      ...page(t('vlab.pageTitle').replace('{{subject}}', t('subject.physics.title')), t('home.subjects.physics.description')),
+      image: ogImagePath(subject),
+      imageAlt: t('subject.physics.title'),
+      noindex: true,
+    }
+  }
+  if (subject === 'physics' && second === 'grade-6' && !rest.length) {
+    return {
+      ...page(t('g6.catalog.title'), t('g6.catalog.intro')),
+      image: ogImagePath(subject),
+      imageAlt: t('g6.catalog.title'),
+      jsonLd: [
+        breadcrumbs(origin, [
+          { name: SITE_NAME, path: '/' },
+          { name: t('nav.physics'), path: '/physics' },
+          { name: t('subject.tabs.grade6'), path },
         ]),
       ],
     }
@@ -206,6 +230,8 @@ export function resolvePageMeta(pathname: string, t: Translate, origin: string, 
   if (experiment) return experimentMeta(experiment, origin, t, lang)
 
   switch (path) {
+    case '/equipment':
+      return page(t('equipment.title'), t('equipment.intro'))
     case '/about':
       return page(t('about.title'), t('about.intro'))
     case '/impact':

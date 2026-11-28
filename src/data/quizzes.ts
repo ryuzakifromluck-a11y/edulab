@@ -4,6 +4,8 @@
  * translations; `getQuiz` resolves one language into the flat shape the UI uses.
  */
 
+import { GRADE6_QUIZZES } from './quizzes.grade6'
+
 export const QUIZ_LANGUAGES = ['en', 'uz', 'ru'] as const
 export type QuizLanguage = (typeof QUIZ_LANGUAGES)[number]
 
@@ -27,6 +29,7 @@ export interface QuizQuestion {
 }
 
 export const QUIZZES: Record<string, QuizQuestionSource[]> = {
+  ...GRADE6_QUIZZES,
   pendulum: [
     {
       id: 'length-x4',
@@ -1933,6 +1936,65 @@ export const QUIZZES: Record<string, QuizQuestionSource[]> = {
         en: 'e⁻⁵ ≈ 0.0067, so 0.67 % of 10 V ≈ 0.07 V. It never reaches exactly zero, but after 5τ it is practically empty.',
         uz: 'e⁻⁵ ≈ 0,0067, demak 10 V ning 0,67 % i ≈ 0,07 V. U hech qachon aniq nolga yetmaydi, lekin 5τ dan keyin amalda boʻsh.',
         ru: 'e⁻⁵ ≈ 0,0067, то есть 0,67 % от 10 В ≈ 0,07 В. Ровно нуля оно не достигает, но через 5τ конденсатор практически разряжен.',
+      },
+    },
+  ],
+  'circuit-builder': [
+    {
+      id: 'series-vs-parallel',
+      question: {
+        en: 'Two identical bulbs are connected to the same battery, first in series and then in parallel. When do they glow brighter?',
+        uz: 'Ikkita bir xil lampa bitta batareyaga avval ketma-ket, keyin parallel ulandi. Qachon ular yorqinroq yonadi?',
+        ru: 'Две одинаковые лампочки подключают к одной батарее сначала последовательно, затем параллельно. Когда они светят ярче?',
+      },
+      options: {
+        en: ['In series', 'In parallel', 'The same in both cases', 'They do not light in parallel'],
+        uz: ['Ketma-ket ulanganda', 'Parallel ulanganda', 'Ikkala holatda bir xil', 'Parallel ulanganda yonmaydi'],
+        ru: ['При последовательном', 'При параллельном', 'Одинаково в обоих случаях', 'При параллельном не горят'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'In parallel each bulb gets the full battery voltage, so each receives more power. In series they share the voltage and both glow dimmer.',
+        uz: 'Parallel ulanganda har bir lampa batareyaning toʻliq kuchlanishini oladi, shuning uchun koʻproq quvvat oladi. Ketma-ket ulanganda ular kuchlanishni boʻlishadi va ikkalasi ham xiraroq yonadi.',
+        ru: 'При параллельном соединении каждая лампочка получает полное напряжение батареи и, значит, большую мощность. При последовательном они делят напряжение и обе светят тусклее.',
+      },
+    },
+    {
+      id: 'ammeter-placement',
+      question: {
+        en: 'How must an ammeter be connected to measure the current through a resistor?',
+        uz: 'Rezistordan oʻtayotgan tokni oʻlchash uchun ampermetr qanday ulanishi kerak?',
+        ru: 'Как нужно подключить амперметр, чтобы измерить ток через резистор?',
+      },
+      options: {
+        en: ['In series with the resistor', 'In parallel with the resistor', 'Directly across the battery', 'Either way gives the same reading'],
+        uz: ['Rezistor bilan ketma-ket', 'Rezistorga parallel', 'Toʻgʻridan-toʻgʻri batareya qisqichlariga', 'Ikkala usulda ham bir xil koʻrsatadi'],
+        ru: ['Последовательно с резистором', 'Параллельно резистору', 'Прямо к клеммам батареи', 'Показания одинаковы при любом способе'],
+      },
+      correctIndex: 0,
+      explanation: {
+        en: 'The current has to pass through the ammeter, so it goes in series. With almost zero resistance, an ammeter placed across a component or the battery would short it.',
+        uz: 'Tok ampermetrdan oʻtishi kerak, shuning uchun u ketma-ket ulanadi. Qarshiligi deyarli nol boʻlgani uchun elementga yoki batareyaga parallel ulangan ampermetr ularni qisqa tutashtiradi.',
+        ru: 'Ток должен проходить через амперметр, поэтому его включают последовательно. Его сопротивление почти нулевое, и амперметр, подключённый параллельно элементу или батарее, замкнёт их накоротко.',
+      },
+    },
+    {
+      id: 'short-circuit',
+      question: {
+        en: 'A wire is connected straight across a battery (a short circuit). What limits the current?',
+        uz: 'Sim toʻgʻridan-toʻgʻri batareya qisqichlariga ulandi (qisqa tutashuv). Tokni nima cheklaydi?',
+        ru: 'Провод подключили прямо к клеммам батареи (короткое замыкание). Что ограничивает ток?',
+      },
+      options: {
+        en: ['Nothing: the current is infinite', 'The resistance of the wire, which is large', 'The internal resistance of the battery', 'The bulbs elsewhere in the circuit'],
+        uz: ['Hech narsa: tok cheksiz', 'Simning katta qarshiligi', 'Batareyaning ichki qarshiligi', 'Zanjirning boshqa joyidagi lampalar'],
+        ru: ['Ничего: ток бесконечен', 'Большое сопротивление провода', 'Внутреннее сопротивление батареи', 'Лампочки в других местах цепи'],
+      },
+      correctIndex: 2,
+      explanation: {
+        en: 'With no outside resistance, only the internal resistance r is left, so I = ℰ / r. That current is large and heats the battery, which is why short circuits are dangerous.',
+        uz: 'Tashqi qarshilik boʻlmasa, faqat ichki qarshilik r qoladi, shuning uchun I = ℰ / r. Bu tok katta va batareyani qizdiradi, shuning uchun qisqa tutashuv xavfli.',
+        ru: 'Без внешнего сопротивления остаётся только внутреннее сопротивление r, поэтому I = ℰ / r. Такой ток велик и нагревает батарею — поэтому короткое замыкание опасно.',
       },
     },
   ],
