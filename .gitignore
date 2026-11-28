@@ -4,3 +4,6 @@ dist
 .DS_Store
 server/data
 analytics-data.json*
+
+.claude/
+edulab/

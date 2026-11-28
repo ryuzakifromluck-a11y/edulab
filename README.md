@@ -13,7 +13,7 @@ EduLab is a free, open virtual science laboratory. Students, teachers and indepe
 | Ohm's Law Circuit (switch, ammeter, voltmeter, recorded readings) | ✅ 3D + 2D fallback |
 | Acid–Base Titration (exact strong acid/strong base equilibrium, 4 indicators) | ✅ 3D + 2D fallback |
 | Projectile Motion and Reaction Rate (disappearing cross) | ✅ 3D + 2D fallback |
-| Chemistry **Lab equipment** tab (`/chemistry/items`): 130 code-drawn items in 6 categories, search, workbench with drag and drop | ✅ |
+| Chemistry **Virtual Laboratory** tab (`/chemistry/lab`): the original NOBOOK chemistry lab runtime (used with permission) served from `public/vlab/` in a same-site iframe; saved experiments stay in the browser | ✅ |
 | Live graphs (freeze-to-inspect, CSV export), Formula Explorer | ✅ |
 | Presentation Mode (fullscreen, large controls, keyboard/clicker shortcuts) | ✅ |
 | English / Uzbek / Russian, light / dark themes, responsive layout, translation completeness test | ✅ |
@@ -266,7 +266,7 @@ Design rules followed:
 
 ## Chemistry lab equipment catalog
 
-The Chemistry page has two tabs: **Experiments** (`/chemistry`) and **Lab equipment** (`/chemistry/items`). The catalog lives in `src/data/chemistryItems.ts` and reuses the equipment, substance and reaction-effect catalogs in `src/lib/chemistry/`; extra drawings (reagent bottles, gas jars, small tools) are in `src/lib/chemistry/itemDrawings.ts`.
+The Chemistry page has two tabs: **Experiments** (`/chemistry`) and **Virtual Laboratory** (`/chemistry/lab`; the old `/chemistry/items` URL redirects there). The lab is the original NOBOOK chemistry laboratory (engine, equipment, chemicals, animations and sounds, used with the owner's permission), copied unchanged into `public/vlab/` except for these edits: its base path moved from `/` to `/vlab/` (`<base>`, `routerBase`, the webpack public path, six `/assets/` strings in `umi.ffcb3e70.js`, `url(/…)` in its CSS); English as the engine language (`assets/nb-config.js`); third-party error reporting switched off (Sentry DSN in `umi.ffcb3e70.js`); and a script at the top of `chemical/virtuallab.html` that answers the lab's account and save/open API calls in the browser (experiments go to localStorage), translates the page's own buttons and dialogs into English, Uzbek and Russian (`?lang=`), and replaces the third-party school branding with EduLab's. `src/components/virtualLab/OriginalLab.tsx` shows the page in an iframe and lists saved experiments. `/vlab/*` is the only path that may be framed (same origin only, see `public/_headers`), and it is left out of the service worker's precache. The earlier React lab (`VirtualLab.tsx`, `src/lib/chemistry/lab/`) is no longer routed.
 
 Every picture is drawn in code and every sound is synthesised, so the repository holds no third-party artwork. To use a real picture for an item (for example licensed artwork), put the file under `public/chemistry/` and set the item's `image` field to its URL; the drawing stays as the fallback if the file fails to load.
 

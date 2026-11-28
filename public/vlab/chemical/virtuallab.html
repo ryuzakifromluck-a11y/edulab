@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <base href="/vlab/" />
+  <script>
+    /* EduLab: wrapper translations (?lang=en|uz|ru) and saved experiments kept in this browser
+       (localStorage) instead of the zip's Supabase API. Runs before every other script. */
+    (function () {
+      var DICT = {"en": {"Thông báo": "Notice", "Không thể lưu": "Cannot save", "Lab chưa sẵn sàng để lưu.": "The lab is not ready to save yet.", "Lưu thí nghiệm": "Save experiment", "Tên thí nghiệm": "Experiment name", "Mô tả (tuỳ chọn)": "Description (optional)", "Hủy": "Cancel", "Lưu": "Save", "Không lấy được dữ liệu thí nghiệm để lưu.": "Could not read the experiment to save it.", "Dữ liệu thí nghiệm đang rỗng.": "The experiment is empty.", "Lưu thành công": "Saved", "Thí nghiệm đã được lưu.": "The experiment was saved.", "Lưu thất bại": "Save failed", "Lưu thí nghiệm thất bại.": "Saving the experiment failed.", "Kho thí nghiệm": "Saved experiments", "Xác nhận thoát": "Open saved experiments?", "Bạn có muốn thoát màn hình hiện tại để vào Kho thí nghiệm không?": "Anything not saved on the bench will be lost.", "Thoát": "Open", "Ở lại": "Stay", "PHÒNG THÍ NGHIỆM ẢO": "VIRTUAL LABORATORY"}, "uz": {"Thông báo": "Xabar", "Không thể lưu": "Saqlab boʻlmadi", "Lab chưa sẵn sàng để lưu.": "Laboratoriya hali saqlashga tayyor emas.", "Lưu thí nghiệm": "Tajribani saqlash", "Tên thí nghiệm": "Tajriba nomi", "Mô tả (tuỳ chọn)": "Tavsif (ixtiyoriy)", "Hủy": "Bekor qilish", "Lưu": "Saqlash", "Không lấy được dữ liệu thí nghiệm để lưu.": "Saqlash uchun tajriba maʼlumotlarini oʻqib boʻlmadi.", "Dữ liệu thí nghiệm đang rỗng.": "Tajriba boʻsh.", "Lưu thành công": "Saqlandi", "Thí nghiệm đã được lưu.": "Tajriba saqlandi.", "Lưu thất bại": "Saqlab boʻlmadi", "Lưu thí nghiệm thất bại.": "Tajribani saqlab boʻlmadi.", "Kho thí nghiệm": "Saqlangan tajribalar", "Xác nhận thoát": "Saqlangan tajribalar ochilsinmi?", "Bạn có muốn thoát màn hình hiện tại để vào Kho thí nghiệm không?": "Stoldagi saqlanmagan narsalar yoʻqoladi.", "Thoát": "Ochish", "Ở lại": "Qolish", "PHÒNG THÍ NGHIỆM ẢO": "VIRTUAL LABORATORIYA"}, "ru": {"Thông báo": "Сообщение", "Không thể lưu": "Не удалось сохранить", "Lab chưa sẵn sàng để lưu.": "Лаборатория ещё не готова к сохранению.", "Lưu thí nghiệm": "Сохранить опыт", "Tên thí nghiệm": "Название опыта", "Mô tả (tuỳ chọn)": "Описание (необязательно)", "Hủy": "Отмена", "Lưu": "Сохранить", "Không lấy được dữ liệu thí nghiệm để lưu.": "Не удалось получить данные опыта для сохранения.", "Dữ liệu thí nghiệm đang rỗng.": "Опыт пуст.", "Lưu thành công": "Сохранено", "Thí nghiệm đã được lưu.": "Опыт сохранён.", "Lưu thất bại": "Ошибка сохранения", "Lưu thí nghiệm thất bại.": "Не удалось сохранить опыт.", "Kho thí nghiệm": "Сохранённые опыты", "Xác nhận thoát": "Открыть сохранённые опыты?", "Bạn có muốn thoát màn hình hiện tại để vào Kho thí nghiệm không?": "Всё несохранённое на столе будет потеряно.", "Thoát": "Открыть", "Ở lại": "Остаться", "PHÒNG THÍ NGHIỆM ẢO": "ВИРТУАЛЬНАЯ ЛАБОРАТОРИЯ"}};
+      var lang = (new URLSearchParams(window.location.search).get('lang') || 'en').slice(0, 2);
+      if (!DICT[lang]) lang = 'en';
+      window.__vt = function (s) { return (DICT[lang] && DICT[lang][s]) || DICT.en[s] || s; };
+      /* The engine runs in English; for Uzbek and Russian EduLab overrides its UI texts (palette
+         categories, search, settings) and serves translated equipment names (chem/i18n/uz.json, ru.json). */
+      var UI = {"uz": {"sear_equ": "Jihozlarni qidirish", "theq_bthmo": "Bu jihoz [{eqName}] boʻlimiga tegishli.", "liq_pres": "Suyuqlik bosimi", "sol_pres": "Qattiq jism bosimi", "saved_to_exper": "Tajribalarimga saqlandi", "click_view": "Koʻrish uchun bosing", "enter_text": "Matn kiriting", "confirm": "OK", "cancel": "Bekor qilish", "metal": "Metall", "non_metallic": "Metallmas", "charged_ion_cluster": "Zaryadlangan ion guruhi", "drugs": "Moddalar", "please_enter_search": "Kalit soʻz kiriting", "conduit": "Naycha", "burette": "Byuretka", "lime_drying_pipe": "Ohakli quritish naychasi", "sulfuric_acid": "Sulfat kislota", "funnel": "Voronka", "filter_paper": "Filtr qogʻoz", "batten": "Yogʻoch choʻp", "test_tube": "Probirka", "distilled_water": "Distillangan suv", "nitric_acid": "Nitrat kislota", "hydrochloric_acid": "Xlorid kislota", "silver_hydroxide": "Diamminkumush(I) gidroksid", "search": "Qidirish", "equipment": "Jihozlar", "electrode": "Elektrodlar", "liquid_medicine": "Suyuq moddalar", "gaseous_drugs": "Gazsimon moddalar", "reactor": "Reaksiya idishlari", "aid": "Yordamchi jihozlar", "solid": "Qattiq moddalar", "liquid": "Suyuq moddalar", "gas": "Gazsimon moddalar", "electro_eq": "Jihozlar", "electro_electrode": "Elektrodlar", "electro_liquid": "Suyuq moddalar", "electro_gas": "Gazsimon moddalar", "default_value_set": "Standart qiymat oʻrnatildi", "initial_value_setting": "Boshlangʻich qiymat oʻrnatildi", "background_color": "Fon rangi", "experimental_display_settings": "Tajriba koʻrinishi sozlamalari", "general_display_settings": "Umumiy koʻrinish sozlamalari", "edit": "Tahrirlash", "demo": "Dars namoyishi", "video": "Video", "introduction": "Tavsif", "saved_successfully": "Saqlandi", "close": "Yopish", "delete": "Oʻchirish", "prompt": "Maslahat", "equipment_has_not": "Tajribaga hali jihoz qoʻshilmagan", "need_save_content": "Oʻzgarishlar saqlanmagan. Chiqishni xohlaysizmi?", "function_bar_location": "Asboblar paneli joyi", "top": "Yuqorida", "bottom": "Pastda", "save": "Saqlash", "reset": "Qayta boshlash", "screenshot": "Skrinshot", "screen_recording": "Ekranni yozib olish", "settings": "Sozlamalar", "more": "Yana", "chemical_experiment": "Kimyoviy tajribalar", "experiment": "Tajriba", "all_equipment_in": "Joriy sahnadagi barcha jihozlar oʻchiriladi", "save_0": "Saqlash", "exit_now": "Chiqish", "exit_0": "Chiqish", "stop_recording": "Yozishni toʻxtatish", "unnamed": "Nomsiz", "editing": "Tahrirlash", "presentation": "Namoyish", "table": "Jadval", "setting": "Sozlamalar", "display": "Koʻrinish", "item_information": "Jihoz maʼlumoti", "display_reading": "Koʻrsatkichni koʻrsatish", "function_bar_position": "Asboblar paneli joyi", "start_sound": "Ishga tushish ovozi", "screenshot_with_background": "Skrinshotda fon boʻlsin", "image_quality": "Tasvir sifati", "equation": "Tenglama", "equation_connecting_symbol": "Bogʻlovchi belgi", "equal_sign": "Tenglik belgisi", "arrow_0": "Strelkalar", "start_scientific_counting": "Ilmiy yozuvni yoqish", "display_electron_flow": "Elektronlar oqimi yoʻnalishini koʻrsatish", "default_on_display": "Tenglamani avtomatik koʻrsatish", "quick_display_equation": "Tenglamani tez koʻrsatish", "full_display": "Hammasini koʻrsatish", "full_hide": "Hammasini yashirish", "quick_display_animation": "Animatsiyani koʻrsatish", "setting_top": "Yuqorida", "setting_bottom": "Pastda", "undo": "Bekor qilish", "redo": "Qaytarish", "loading_resource": "Resurs yuklanmoqda, birozdan keyin qayta urinib koʻring", "loading_please_wait": "Yuklanmoqda, biroz kuting", "magnifier": "Lupa", "text": "Matn", "upper_limit": "Yuqori chegaradan oshdi ", "lower_limit": "Quyi chegaradan past ", "font_color": "Shrift rangi", "fill": "Toʻldirish", "bold": "Qalin", "underline": "Tagiga chizilgan", "italic": "Kursiv", "superscript": "Yuqori indeks", "subscript": "Quyi indeks", "lock": "Qulflash", "unlock": "Qulfdan chiqarish", "font_size": "Shrift oʻlchami", "recommended_colors": "Tavsiya etilgan ranglar", "more_colors": "Boshqa ranglar", "no_fill": "Toʻldirishsiz", "all": "Hammasi", "item": "Jihoz", "grid": "Toʻr", "thick": "Konsentrlangan", "thin": "Suyultirilgan", "copy": "Nusxa olish", "rename": "Nomini oʻzgartirish", "open": "Ochish", "the_current_experiment": "Joriy tajriba saqlanmagan. Saqlaysizmi?", "insert_table": "Qoʻshish", "network_error": "Tarmoq xatosi", "operation_succeeded": "Bajarildi", "operation_failed": "Bajarib boʻlmadi", "new_experiment": "Yangi tajriba", "empty_0": "Tozalash", "continue_0": "Davom etish", "emptying": "Tozalash", "generate_experiment_will": "Tajriba yaratilganda barcha jihozlar oʻchiriladi. Davom etasizmi?", "please_enter_a": "Kalit soʻz kiriting"}, "ru": {"sear_equ": "Поиск оборудования", "theq_bthmo": "Это оборудование относится к разделу [{eqName}].", "liq_pres": "Давление жидкости", "sol_pres": "Давление твёрдого тела", "saved_to_exper": "Сохранено в «Мои опыты»", "click_view": "Нажмите, чтобы посмотреть", "enter_text": "Введите текст", "confirm": "ОК", "cancel": "Отмена", "metal": "Металл", "non_metallic": "Неметалл", "charged_ion_cluster": "Заряженная ионная группа", "drugs": "Вещества", "please_enter_search": "Введите ключевое слово", "conduit": "Трубка", "burette": "Бюретка", "lime_drying_pipe": "Осушительная трубка с известью", "sulfuric_acid": "Серная кислота", "funnel": "Воронка", "filter_paper": "Фильтровальная бумага", "batten": "Деревянная палочка", "test_tube": "Пробирка", "distilled_water": "Дистиллированная вода", "nitric_acid": "Азотная кислота", "hydrochloric_acid": "Соляная кислота", "silver_hydroxide": "Гидроксид диамминсеребра(I)", "search": "Поиск", "equipment": "Оборудование", "electrode": "Электроды", "liquid_medicine": "Жидкие вещества", "gaseous_drugs": "Газы", "reactor": "Сосуды", "aid": "Приборы", "solid": "Твёрдые вещества", "liquid": "Жидкие вещества", "gas": "Газы", "electro_eq": "Оборудование", "electro_electrode": "Электроды", "electro_liquid": "Жидкие вещества", "electro_gas": "Газы", "default_value_set": "Значение по умолчанию установлено", "initial_value_setting": "Начальное значение установлено", "background_color": "Цвет фона", "experimental_display_settings": "Настройки отображения опыта", "general_display_settings": "Общие настройки отображения", "edit": "Редактировать", "demo": "Демонстрация на уроке", "video": "Видео", "introduction": "Описание", "saved_successfully": "Сохранено", "close": "Закрыть", "delete": "Удалить", "prompt": "Подсказка", "equipment_has_not": "В опыт ещё не добавлено оборудование", "need_save_content": "Изменения не сохранены. Всё равно выйти?", "function_bar_location": "Положение панели инструментов", "top": "Сверху", "bottom": "Снизу", "save": "Сохранить", "reset": "Сбросить", "screenshot": "Снимок экрана", "screen_recording": "Запись экрана", "settings": "Настройки", "more": "Ещё", "chemical_experiment": "Химические опыты", "experiment": "Опыт", "all_equipment_in": "Всё оборудование на текущей сцене будет удалено", "save_0": "Сохранить", "exit_now": "Выйти", "exit_0": "Выйти", "stop_recording": "Остановить запись", "unnamed": "Без названия", "editing": "Редактирование", "presentation": "Демонстрация", "table": "Таблица", "setting": "Настройки", "display": "Отображение", "item_information": "Сведения о предмете", "display_reading": "Показывать показания", "function_bar_position": "Положение панели инструментов", "start_sound": "Звук запуска", "screenshot_with_background": "Снимок экрана с фоном", "image_quality": "Качество изображения", "equation": "Уравнение", "equation_connecting_symbol": "Знак связи", "equal_sign": "Знак равенства", "arrow_0": "Стрелки", "start_scientific_counting": "Экспоненциальная запись", "display_electron_flow": "Показывать направление потока электронов", "default_on_display": "Показывать уравнение по умолчанию", "quick_display_equation": "Быстрый показ уравнения", "full_display": "Показать все", "full_hide": "Скрыть все", "quick_display_animation": "Показывать анимацию", "setting_top": "Сверху", "setting_bottom": "Снизу", "undo": "Отменить", "redo": "Повторить", "loading_resource": "Ресурс загружается, попробуйте чуть позже", "loading_please_wait": "Загрузка, подождите немного", "magnifier": "Лупа", "text": "Текст", "upper_limit": "Превышен верхний предел", "lower_limit": "Ниже нижнего предела", "font_color": "Цвет шрифта", "fill": "Заливка", "bold": "Полужирный", "underline": "Подчёркнутый", "italic": "Курсив", "superscript": "Надстрочный", "subscript": "Подстрочный", "lock": "Заблокировать", "unlock": "Разблокировать", "font_size": "Размер шрифта", "recommended_colors": "Рекомендуемые цвета", "more_colors": "Другие цвета", "no_fill": "Без заливки", "all": "Все", "item": "Предмет", "grid": "Сетка", "thick": "Концентрированная", "thin": "Разбавленная", "copy": "Копировать", "rename": "Переименовать", "open": "Открыть", "the_current_experiment": "Текущий опыт не сохранён. Сохранить?", "insert_table": "Вставить", "network_error": "Ошибка сети", "operation_succeeded": "Выполнено", "operation_failed": "Не удалось выполнить", "new_experiment": "Новый опыт", "empty_0": "Очистить", "continue_0": "Продолжить", "emptying": "Очистить", "generate_experiment_will": "При создании опыта всё оборудование будет удалено. Продолжить?", "please_enter_a": "Введите ключевое слово"}};
+      window.__edulabUiMessages = UI[lang] || {};
+      function relang(url) {
+        if (lang === 'en' || typeof url !== 'string') return url;
+        return url.replace(/(chem\/i18n\/)en\.json/, '$1' + lang + '.json');
+      }
+      // The engine itself has English, Vietnamese and Chinese texts; EduLab always starts it in English.
+      try { localStorage.setItem('use_translate', 'en'); localStorage.setItem('umi_locale', 'en-US'); } catch (e) { }
+
+      var KEY = 'edulab-vlab-experiments-v1';
+      function list() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+      function store(items) { localStorage.setItem(KEY, JSON.stringify(items)); }
+      function ok(data) { return { code: 200, data: data === undefined ? {} : data, msg: 'success' }; }
+      function fail(code, msg) { return { code: code, data: null, msg: msg }; }
+      var USER = { userId: 'local_user_001', nickName: 'EduLab', avatar: '', isLogin: true, isVip: true, vipEndTime: '2099-12-31', token: 'local', subjectId: 2, lang: 'en' };
+      // Error reporting and analytics the original build sends to third parties: dropped.
+      var BLOCKED = /(^|\.)(eeo\.cn|sensorsdata\.cn|sensorsdata\.com|growingio\.com|howxm\.com)$/;
+
+      /* Answers the lab's own API calls in the browser. Returns undefined to let a request through,
+         null to drop it, or a JSON body. */
+      function handle(method, url, bodyText) {
+        if (url.origin !== window.location.origin) return BLOCKED.test(url.hostname) ? null : undefined;
+        var path = url.pathname.replace(/^\/api\/mock/, '');
+        var isMock = path !== url.pathname;
+        var exp = path.indexOf('/experiment/') === 0 ? path.slice('/experiment'.length).toLowerCase() : null;
+        if (!isMock && exp === null) return undefined;
+        var now = new Date().toISOString();
+        if (exp !== null && /^\/(list|detail|create|update|delete)$/.test(exp)) {
+          var items = list();
+          if (exp === '/list') return ok({ list: items, total: items.length, page: 1, pageSize: items.length || 20 });
+          if (exp === '/detail') {
+            var found = items.filter(function (e) { return e.id === url.searchParams.get('id'); })[0];
+            return found ? ok(found) : fail(404, 'Experiment not found');
+          }
+          var body = {};
+          try { body = JSON.parse(bodyText || '{}'); } catch (e) { }
+          // Thumbnails are large data URLs that would fill browser storage quickly.
+          body.thumbnailUrl = null;
+          if (exp === '/create') {
+            var created = Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), createTime: now, updateTime: now }, body);
+            items.unshift(created);
+            store(items);
+            return ok(created);
+          }
+          var i = items.findIndex(function (e) { return e.id === body.id; });
+          if (i < 0) return fail(404, 'Experiment not found');
+          if (exp === '/delete') {
+            items.splice(i, 1);
+            store(items);
+            return ok();
+          }
+          items[i] = Object.assign({}, items[i], body, { updateTime: now });
+          store(items);
+          return ok(items[i]);
+        }
+        var p = path.toLowerCase();
+        if (p.indexOf('login/check') >= 0 || (p.indexOf('passport') >= 0 && p.indexOf('check') >= 0)) return ok(Object.assign({ pid: 'EDULAB' }, USER));
+        if (/\/user\/info|\/userinfo|\/user\/detail/.test(p)) return ok(USER);
+        if (/\/activat|\/isactive/.test(p)) return ok({ isActive: true, isVip: true, vipEndTime: '2099-12-31' });
+        return ok();
+      }
+
+      function asText(result) {
+        return JSON.stringify(result);
+      }
+
+      var realFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        if (typeof input === 'string') input = relang(input);
+        var url = new URL(typeof input === 'string' ? input : input.url, window.location.href);
+        var result;
+        try { result = handle((init && init.method) || 'GET', url, init && init.body); } catch (e) {
+          result = fail(500, (e && e.name === 'QuotaExceededError') ? 'Browser storage is full' : (e && e.message) || 'Error');
+        }
+        if (result === undefined) return realFetch(input, init);
+        if (result === null) return Promise.resolve(new Response(null, { status: 204 }));
+        return Promise.resolve(new Response(asText(result), { status: result.code === 200 ? 200 : 400, headers: { 'Content-Type': 'application/json' } }));
+      };
+
+      var realOpen = XMLHttpRequest.prototype.open;
+      var realSend = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.open = function (method, url) {
+        if (typeof url === 'string' && url !== relang(url)) {
+          arguments[1] = url = relang(url);
+        }
+        try { this.__edulab = { method: method, url: new URL(url, window.location.href) }; } catch (e) { this.__edulab = null; }
+        return realOpen.apply(this, arguments);
+      };
+      XMLHttpRequest.prototype.send = function (body) {
+        var req = this.__edulab;
+        var result;
+        if (req) {
+          try { result = handle(req.method, req.url, typeof body === 'string' ? body : null); } catch (e) { result = fail(500, (e && e.message) || 'Error'); }
+        }
+        if (result === undefined) return realSend.apply(this, arguments);
+        var xhr = this;
+        var text = result === null ? '' : asText(result);
+        var status = result === null ? 204 : result.code === 200 ? 200 : 400;
+        setTimeout(function () {
+          var props = { readyState: 4, status: status, statusText: 'OK', responseText: text, response: xhr.responseType === 'json' ? (text ? JSON.parse(text) : null) : text, responseURL: req.url.href };
+          Object.keys(props).forEach(function (k) { Object.defineProperty(xhr, k, { get: function () { return props[k]; }, configurable: true }); });
+          xhr.getAllResponseHeaders = function () { return 'content-type: application/json\r\n'; };
+          xhr.getResponseHeader = function (n) { return /content-type/i.test(n) ? 'application/json' : null; };
+          if (xhr.onreadystatechange) xhr.onreadystatechange();
+          xhr.dispatchEvent(new Event('readystatechange'));
+          xhr.dispatchEvent(new Event('load'));
+          if (xhr.onload) xhr.onload();
+          xhr.dispatchEvent(new Event('loadend'));
+          if (xhr.onloadend) xhr.onloadend();
+        }, 0);
+      };
+      if (navigator.sendBeacon) {
+        var realBeacon = navigator.sendBeacon.bind(navigator);
+        navigator.sendBeacon = function (url, data) {
+          try { if (BLOCKED.test(new URL(url, window.location.href).hostname)) return true; } catch (e) { }
+          return realBeacon(url, data);
+        };
+      }
+    })();
+  </script>
+
+
+  <script>
+    /* [SAFARI IFRAME FIX] Recover from webpack ChunkLoadError. Safari aborts async chunks in a
+       cross-origin iframe (ITP / cache partitioning) -> ChunkLoadError. Reload once per session;
+       auto-reset the guard after a clean load so a later navigation can still recover. */
+    (function () {
+      function isChunkErr(m) {
+        return /ChunkLoadError|Loading chunk\s|Importing a module script failed|error loading dynamically imported module/i.test(m || "");
+      }
+      function recover(m) {
+        if (!isChunkErr(m)) return;
+        try { if (sessionStorage.getItem("__nbChunkReloaded")) return; sessionStorage.setItem("__nbChunkReloaded", "1"); } catch (e) {}
+        try { if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (n) { caches.delete(n); }); }); } catch (e) {}
+        location.reload();
+      }
+      window.addEventListener("error", function (e) { recover(e && e.message); });
+      window.addEventListener("unhandledrejection", function (e) { var r = e && e.reason; recover(r && (r.message || String(r))); });
+      window.addEventListener("load", function () { setTimeout(function () { try { sessionStorage.removeItem("__nbChunkReloaded"); } catch (e) {} }, 5000); });
+    })();
+  </script>
+
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <!-- <meta name="description" content="false" />
+    <meta
+      name="keywords"
+      content=""
+    /> -->
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no"
+    viewport-fit="cover" />
+
+  <meta name="x5-fullscreen" content="true" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no, email=no" />
+
+  <meta name="packver" content="project/huaxue_v3.18.0-en-9" />
+  <meta name="IS_SDK" content="false" />
+  <title id='nbTitle'>EduLab — Virtual Laboratory</title>
+  <!-- <link rel="stylesheet" href="assets/nbQuestion/css/main.css"> -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script>
+    window.global = window.global || window;
+    window.__appStartTime = new Date().getTime();
+
+    // === Suppress noisy console output from bundled JS ===
+    console.log = function () { };
+    console.info = function () { };
+    console.debug = function () { };
+    console.warn = function () { };
+
+    // === LOCAL FIX: Auto-add required URL params if missing ===
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var changed = false;
+      if (!params.has('moduleId')) { params.set('moduleId', '9'); changed = true; }
+      if (!params.has('ignoreBlock')) { params.set('ignoreBlock', 'true'); changed = true; }
+      if (changed) {
+        window.location.replace(window.location.pathname + '?' + params.toString());
+      }
+    })();
+
+    // === LOCAL FIX: Use bundled full-size Pixi assets on touch devices ===
+    // The upstream chemical engine switches touch devices to "@0.5x" assets, but this
+    // repo only contains full-size PNG files. Without this guard, tapping equipment
+    // tries to load paths like /libs/chem/assets/container/@0.5xRoundBottomFlask.png
+    // and the equipment silently fails to render after the touch event succeeds.
+    (function () {
+      function patchPixiImageScale(pixi) {
+        if (!pixi || !pixi.settings || pixi.settings.__nbUseFullSizeAssets) return;
+
+        try {
+          var imageScale = pixi.settings.IMAGE_SCALE || null;
+
+          Object.defineProperty(pixi.settings, 'IMAGE_SCALE', {
+            configurable: true,
+            get: function () {
+              return imageScale;
+            },
+            set: function (value) {
+              imageScale = value === '@0.5x' ? null : value;
+            },
+          });
+
+          pixi.settings.IMAGE_SCALE = null;
+          pixi.settings.__nbUseFullSizeAssets = true;
+        } catch (error) {
+          try {
+            pixi.settings.IMAGE_SCALE = null;
+            pixi.settings.__nbUseFullSizeAssets = true;
+          } catch (fallbackError) { }
+        }
+      }
+
+      var pixiValue = window.PIXI;
+      patchPixiImageScale(pixiValue);
+
+      try {
+        Object.defineProperty(window, 'PIXI', {
+          configurable: true,
+          get: function () {
+            return pixiValue;
+          },
+          set: function (value) {
+            pixiValue = value;
+            patchPixiImageScale(value);
+          },
+        });
+      } catch (error) { }
+
+      var attempts = 0;
+      var timer = setInterval(function () {
+        attempts += 1;
+        patchPixiImageScale(window.PIXI);
+        if ((window.PIXI && window.PIXI.settings && window.PIXI.settings.__nbUseFullSizeAssets) || attempts > 1000) {
+          clearInterval(timer);
+        }
+      }, 10);
+    })();
+
+    window.__nbExperimentState = {
+      selected: null,
+      restoreApplied: false,
+      restoreError: null,
+      restorePollingStarted: false,
+      saveInFlight: false,
+    };
+
+    function showNbPopup(options) {
+      try {
+        var title = (options && options.title) || __vt('Thông báo');
+        var message = (options && options.message) || '';
+        var tone = (options && options.tone) || 'info';
+        var okText = (options && options.okText) || 'OK';
+        var cancelText = options && options.cancelText;
+
+        var existing = document.getElementById('nb-save-popup');
+        if (existing) {
+          existing.parentNode.removeChild(existing);
+        }
+
+        var backdrop = document.createElement('div');
+        backdrop.id = 'nb-save-popup';
+        backdrop.setAttribute('role', 'presentation');
+        backdrop.tabIndex = -1;
+        backdrop.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);';
+
+        var dialog = document.createElement('div');
+        dialog.setAttribute('role', 'dialog');
+        dialog.setAttribute('aria-modal', 'true');
+        dialog.setAttribute('aria-label', title);
+        dialog.tabIndex = -1;
+        dialog.style.cssText = 'position:relative;z-index:2147483647;width:min(420px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.22);padding:20px 18px;';
+        dialog.addEventListener('click', function (e) { e.stopPropagation(); });
+
+        var header = document.createElement('div');
+        header.style.cssText = 'font-size:16px;font-weight:700;letter-spacing:-.01em;color:#0f172a;margin:0 0 8px;';
+        header.textContent = title;
+
+        var body = document.createElement('div');
+        body.style.cssText = 'font-size:14px;line-height:1.6;color:#475569;margin:0 0 16px;';
+        body.textContent = message;
+
+        var actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;';
+
+        var ok = document.createElement('button');
+        ok.type = 'button';
+        ok.textContent = okText;
+        ok.style.cssText = 'min-height:44px;border-radius:12px;padding:0 16px;border:1px solid transparent;font-weight:700;cursor:pointer;color:#fff;background:' + (tone === 'danger' ? '#dc2626' : '#3555d3') + ';';
+
+        var cancel = null;
+        if (cancelText) {
+          cancel = document.createElement('button');
+          cancel.type = 'button';
+          cancel.textContent = cancelText;
+          cancel.style.cssText = 'min-height:44px;border-radius:12px;padding:0 16px;border:1px solid rgba(15,23,42,.14);font-weight:700;cursor:pointer;color:#0f172a;background:#fff;';
+        }
+
+        function close(result) {
+          if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+          if (typeof options.onClose === 'function') {
+            options.onClose(result);
+          }
+        }
+
+        ok.addEventListener('click', function () { close(true); });
+        if (cancel) {
+          cancel.addEventListener('click', function () { close(false); });
+          actions.appendChild(cancel);
+        }
+        backdrop.addEventListener('click', function (e) { if (e.target === backdrop) close(false); });
+        backdrop.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') close(false);
+        });
+
+        actions.appendChild(ok);
+        dialog.appendChild(header);
+        dialog.appendChild(body);
+        dialog.appendChild(actions);
+        backdrop.appendChild(dialog);
+        document.body.appendChild(backdrop);
+
+        window.setTimeout(function () {
+          try {
+            backdrop.focus();
+            (cancel || ok).focus();
+          } catch (e) { }
+        }, 0);
+      } catch (e) {
+        window.alert((options && options.message) || '');
+      }
+    }
+
+    function getLabMain() {
+      return window.__main || window.chemicalMain || null;
+    }
+
+    function getLabCanvas() {
+      var main = getLabMain();
+      if (main && main.canvas && main.canvas.width > 0 && main.canvas.height > 0) {
+        return main.canvas;
+      }
+
+      var viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+      var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+      var candidates = Array.prototype.slice.call(document.querySelectorAll('canvas'));
+      var source = candidates
+        .map(function (item) {
+          if (!item || item.width <= 0 || item.height <= 0) {
+            return null;
+          }
+
+          var style = window.getComputedStyle(item);
+          if (!style || style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) {
+            return null;
+          }
+
+          var rect = item.getBoundingClientRect();
+          var visibleWidth = Math.max(0, Math.min(rect.right, viewportWidth) - Math.max(rect.left, 0));
+          var visibleHeight = Math.max(0, Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0));
+          var visibleArea = visibleWidth * visibleHeight;
+          if (visibleArea <= 0) {
+            return null;
+          }
+
+          return { item: item, visibleArea: visibleArea, pixelArea: item.width * item.height };
+        })
+        .filter(function (entry) { return !!entry; })
+        .sort(function (a, b) {
+          return b.visibleArea - a.visibleArea || b.pixelArea - a.pixelArea;
+        })[0];
+
+      return source ? source.item : null;
+    }
+
+    function renderThumbnailWithBackground(source, width, height) {
+      try {
+        var thumbnailCanvas = document.createElement('canvas');
+        thumbnailCanvas.width = width;
+        thumbnailCanvas.height = height;
+        var context = thumbnailCanvas.getContext('2d');
+        if (!context) {
+          return '';
+        }
+
+        context.fillStyle = '#000000';
+        context.fillRect(0, 0, width, height);
+        context.drawImage(source, 0, 0, width, height);
+        return thumbnailCanvas.toDataURL('image/jpeg', 0.92);
+      } catch (error) {
+        return '';
+      }
+    }
+
+    function captureCanvasThumbnailFallback() {
+      var canvas = getLabCanvas();
+      if (!canvas || typeof canvas.toDataURL !== 'function') {
+        return '';
+      }
+
+      try {
+        var maxWidth = 320;
+        var ratio = canvas.height / canvas.width;
+        var targetWidth = Math.min(maxWidth, canvas.width);
+        var targetHeight = Math.max(1, Math.round(targetWidth * ratio));
+        var rendered = renderThumbnailWithBackground(canvas, targetWidth, targetHeight);
+        if (rendered) {
+          return rendered;
+        }
+
+        return canvas.toDataURL('image/jpeg', 0.92);
+      } catch (error) {
+        return '';
+      }
+    }
+
+    async function normalizeThumbnailBackground(dataUrl) {
+      if (typeof dataUrl !== 'string' || dataUrl.indexOf('data:image/') !== 0) {
+        return '';
+      }
+
+      return await new Promise(function (resolve) {
+        var image = new Image();
+        image.onload = function () {
+          resolve(renderThumbnailWithBackground(image, image.naturalWidth || image.width, image.naturalHeight || image.height) || dataUrl);
+        };
+        image.onerror = function () {
+          resolve(dataUrl);
+        };
+        image.src = dataUrl;
+      });
+    }
+
+    function getRuntimeScreenshotApi() {
+      var candidates = [
+        window.chemicalMain,
+        window.__main,
+        window.chemical,
+        window.chemicalLab,
+        window.lab,
+        window.nbLab,
+        window.NBLab,
+        window.__nbLab,
+        window.__sdk,
+        window.sdk,
+        window.__appSdk,
+      ];
+
+      for (var i = 0; i < candidates.length; i += 1) {
+        var candidate = candidates[i];
+        if (candidate && typeof candidate.takeScreenShot === 'function') {
+          return candidate;
+        }
+      }
+
+      return null;
+    }
+
+    async function captureExperimentThumbnail() {
+      var main = getLabMain();
+      if (main && typeof main.freshRender === 'function') {
+        try {
+          main.freshRender();
+        } catch (error) { }
+      }
+
+      var screenshotApi = getRuntimeScreenshotApi();
+      if (screenshotApi && typeof screenshotApi.takeScreenShot === 'function') {
+        try {
+          var screenshot = await screenshotApi.takeScreenShot({ type: 'jpeg', quality: 0.92, transparent: false });
+          if (typeof screenshot === 'string' && screenshot.indexOf('data:image/') === 0) {
+            var normalized = await normalizeThumbnailBackground(screenshot);
+            return normalized || screenshot;
+          }
+        } catch (error) { }
+      }
+
+      return captureCanvasThumbnailFallback();
+    }
+
+    async function getExperimentThumbnail() {
+      return await captureExperimentThumbnail();
+    }
+
+    window.__nbSaveExperiment = async function () {
+      var state = window.__nbExperimentState || {};
+      if (state.saveInFlight) {
+        return;
+      }
+
+      state.saveInFlight = true;
+
+      if (!window.chemicalMain || typeof window.chemicalMain.execute !== 'function' || !window.NBCommand || !window.NBCommand.GET_DATA) {
+        state.saveInFlight = false;
+        showNbPopup({ title: __vt('Không thể lưu'), message: __vt('Lab chưa sẵn sàng để lưu.'), tone: 'danger' });
+        return;
+      }
+
+      // Save modal
+      var defaultName = state.selected && state.selected.name ? state.selected.name : 'Untitled Experiment';
+      var defaultDesc = state.selected && state.selected.description ? state.selected.description : '';
+
+      var saveModalBackdrop = document.createElement('div');
+      saveModalBackdrop.id = 'nb-save-modal';
+      saveModalBackdrop.setAttribute('role', 'presentation');
+      saveModalBackdrop.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55);backdrop-filter:blur(2px);';
+
+      var saveModal = document.createElement('div');
+      saveModal.setAttribute('role', 'dialog');
+      saveModal.setAttribute('aria-modal', 'true');
+      saveModal.setAttribute('aria-label', __vt('Lưu thí nghiệm'));
+      saveModal.style.cssText = 'width:min(520px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.22);padding:18px 18px 14px;';
+
+      var saveTitle = document.createElement('div');
+      saveTitle.style.cssText = 'font-size:16px;font-weight:800;letter-spacing:-.01em;color:#0f172a;margin:0 0 12px;';
+      saveTitle.textContent = __vt('Lưu thí nghiệm');
+
+      var form = document.createElement('div');
+      form.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+
+      var nameLabel = document.createElement('label');
+      nameLabel.textContent = __vt('Tên thí nghiệm');
+      nameLabel.style.cssText = 'font-size:13px;font-weight:700;color:#0f172a;margin:0;';
+
+      var nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.value = defaultName;
+      nameInput.autocomplete = 'off';
+      nameInput.style.cssText = 'height:44px;border-radius:12px;border:1px solid rgba(15,23,42,.14);padding:0 12px;font-size:14px;outline:none;';
+
+      var descLabel = document.createElement('label');
+      descLabel.textContent = __vt('Mô tả (tuỳ chọn)');
+      descLabel.style.cssText = 'font-size:13px;font-weight:700;color:#0f172a;margin:2px 0 0;';
+
+      var descInput = document.createElement('textarea');
+      descInput.value = defaultDesc;
+      descInput.rows = 3;
+      descInput.style.cssText = 'border-radius:12px;border:1px solid rgba(15,23,42,.14);padding:10px 12px;font-size:14px;outline:none;resize:vertical;min-height:88px;max-height:220px;';
+
+      var actions2 = document.createElement('div');
+      actions2.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;margin-top:12px;';
+
+      var cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = __vt('Hủy');
+      cancelBtn.style.cssText = 'min-height:44px;border-radius:12px;padding:0 16px;border:1px solid rgba(15,23,42,.14);font-weight:800;cursor:pointer;background:#fff;color:#0f172a;';
+
+      var confirmBtn = document.createElement('button');
+      confirmBtn.type = 'button';
+      confirmBtn.textContent = __vt('Lưu');
+      confirmBtn.style.cssText = 'min-height:44px;border-radius:12px;padding:0 16px;border:1px solid transparent;font-weight:800;cursor:pointer;color:#fff;background:#3555d3;';
+
+      function closeModal() {
+        if (saveModalBackdrop && saveModalBackdrop.parentNode) saveModalBackdrop.parentNode.removeChild(saveModalBackdrop);
+      }
+
+      var modalPromise = new Promise(function (resolve) {
+        var settled = false;
+
+        function cleanup() {
+          document.removeEventListener('keydown', onKeyDown);
+        }
+
+        function finish(result) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          closeModal();
+          resolve(result);
+        }
+
+        function onKeyDown(e) {
+          if (e && e.key === 'Escape') {
+            finish(null);
+          }
+        }
+
+        cancelBtn.addEventListener('click', function () {
+          finish(null);
+        });
+
+        confirmBtn.addEventListener('click', function () {
+          var n = (nameInput.value || '').trim();
+          if (!n) return;
+          var d = (descInput.value || '').trim();
+          finish({ name: n, description: d });
+        });
+
+        // Click outside dialog
+        saveModalBackdrop.addEventListener('click', function (e) {
+          if (e.target === saveModalBackdrop) {
+            finish(null);
+          }
+        });
+
+        // Don't close when clicking inside dialog
+        saveModal.addEventListener('click', function (e) { e.stopPropagation(); });
+
+        // Escape closes modal
+        document.addEventListener('keydown', onKeyDown);
+      });
+
+      form.appendChild(nameLabel);
+      form.appendChild(nameInput);
+      form.appendChild(descLabel);
+      form.appendChild(descInput);
+      actions2.appendChild(cancelBtn);
+      actions2.appendChild(confirmBtn);
+      form.appendChild(actions2);
+
+      saveModal.appendChild(saveTitle);
+      saveModal.appendChild(form);
+      saveModalBackdrop.appendChild(saveModal);
+      document.body.appendChild(saveModalBackdrop);
+
+      window.setTimeout(function () { try { nameInput.focus(); } catch (e) { } }, 0);
+
+      var modalResult = await modalPromise;
+      if (!modalResult) {
+        state.saveInFlight = false;
+        return;
+      }
+      var name = modalResult.name;
+      var description = modalResult.description;
+      var content = '';
+
+      try {
+        content = window.chemicalMain.execute(window.NBCommand.GET_DATA);
+      } catch (error) {
+        state.saveInFlight = false;
+        showNbPopup({ title: __vt('Không thể lưu'), message: __vt('Không lấy được dữ liệu thí nghiệm để lưu.'), tone: 'danger' });
+        return;
+      }
+
+      if (!content) {
+        state.saveInFlight = false;
+        showNbPopup({ title: __vt('Không thể lưu'), message: __vt('Dữ liệu thí nghiệm đang rỗng.'), tone: 'danger' });
+        return;
+      }
+
+      try {
+        var thumbnailUrl = await getExperimentThumbnail();
+        var payload = {
+          name: name,
+          description: description,
+          moduleId: Number(new URLSearchParams(window.location.search).get('moduleId')) || 9,
+          content: content,
+          thumbnailUrl: thumbnailUrl,
+        };
+
+        var endpoint = '/experiment/create';
+        if (state.selected && state.selected.id) {
+          endpoint = '/experiment/update';
+          payload.id = state.selected.id;
+        }
+
+        var response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        var json = await response.json();
+        if (!response.ok || json.code !== 200) {
+          throw new Error(json.msg || 'Save failed');
+        }
+
+        state.selected = json.data;
+        window.__nb_selected_experiment = json.data;
+        showNbPopup({ title: __vt('Lưu thành công'), message: name ? ('“' + name + '”') : __vt('Thí nghiệm đã được lưu.'), tone: 'success' });
+      } catch (error) {
+        showNbPopup({ title: __vt('Lưu thất bại'), message: error && error.message ? error.message : __vt('Lưu thí nghiệm thất bại.'), tone: 'danger' });
+      } finally {
+        state.saveInFlight = false;
+      }
+    };
+
+    (function () {
+      var experimentId = new URLSearchParams(window.location.search).get('experimentId');
+      if (!experimentId) {
+        return;
+      }
+
+      fetch('/experiment/detail?id=' + encodeURIComponent(experimentId))
+        .then(function (response) { return response.json(); })
+        .then(function (json) {
+          if (!json || json.code !== 200 || !json.data) {
+            throw new Error(json && json.msg ? json.msg : 'Load experiment failed');
+          }
+          window.__nbExperimentState.selected = json.data;
+          window.__nb_selected_experiment = json.data;
+        })
+        .catch(function (error) {
+          window.__nbExperimentState.restoreError = error && error.message ? error.message : 'Load experiment failed';
+        });
+    })();
+
+    window.__nbApplyExperimentRestore = function () {
+      var state = window.__nbExperimentState || {};
+      var experiment = state.selected;
+      if (!experiment || state.restoreApplied || !window.chemicalMain || !window.NBCommand) {
+        return false;
+      }
+
+      if (!window.chemicalMain.creationComplete || typeof window.chemicalMain.execute !== 'function') {
+        return false;
+      }
+
+      try {
+        if (experiment.content) {
+          window.chemicalMain.execute(window.NBCommand.RESTORE_DATA, experiment.content);
+        } else if (experiment.id && window.NBCommand.SHOW_EXPERIMENT_BY_ID) {
+          window.chemicalMain.execute(window.NBCommand.SHOW_EXPERIMENT_BY_ID, { id: experiment.id });
+        }
+        state.restoreApplied = true;
+        return true;
+      } catch (error) {
+        state.restoreError = error && error.message ? error.message : 'Restore failed';
+        return false;
+      }
+    };
+
+    window.__nbStartRestorePolling = function () {
+      var state = window.__nbExperimentState || {};
+      if (state.restorePollingStarted) {
+        return;
+      }
+
+      state.restorePollingStarted = true;
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries += 1;
+        if (window.__nbApplyExperimentRestore()) {
+          clearInterval(timer);
+          return;
+        }
+        if (tries > 120) {
+          clearInterval(timer);
+        }
+      }, 1000);
+    };
+
+    window.__nbStartRestorePolling();
+
+    // === LOCAL FIX: Unlock all VIP-gated equipment via built-in backdoor ===
+    // umi.js internally checks localStorage.getItem("un_lock_vip") to bypass VIP gate
+    localStorage.setItem('un_lock_vip', '1');
+
+    // === LOCAL FIX: Suppress PixiJS TypeError for missing texture .image ===
+    window.addEventListener('error', function (event) {
+      var msg = event.message || '';
+      // Suppress the specific TypeError: Cannot read properties of undefined (reading 'image')
+      if (msg.indexOf("reading 'image'") !== -1 || msg.indexOf('reading "image"') !== -1) {
+        console.warn('[LOCAL PATCH] Suppressed PixiJS texture error:', msg);
+        event.preventDefault();
+        event.stopPropagation();
+        return true;
+      }
+    }, true);
+
+    // Also patch PIXI loader resources after page loads
+    window.addEventListener('load', function () {
+      // Patch PIXI if available - make loader.resources a Proxy that returns safe object for undefined keys
+      setTimeout(function () {
+        try {
+          if (window.PIXI && window.PIXI.Loader) {
+            var OrigLoader = window.PIXI.Loader;
+            var origShared = OrigLoader.shared;
+            if (origShared) {
+              var origResources = origShared.resources;
+              Object.defineProperty(origShared, 'resources', {
+                get: function () {
+                  return new Proxy(origResources || {}, {
+                    get: function (target, key) {
+                      var val = target[key];
+                      if (val === undefined) {
+                        // Return a safe stub with .image property
+                        return { image: new Image(), texture: window.PIXI.Texture.EMPTY, data: null };
+                      }
+                      return val;
+                    }
+                  });
+                },
+                configurable: true
+              });
+            }
+          }
+        } catch (e) {
+          console.warn('[LOCAL PATCH] Could not patch PIXI:', e);
+        }
+      }, 2000);
+    });
+  </script>
+  <!-- docker环境变量配置 -->
+  <script src="js/snap.svg-min.js"></script>
+  <script src="assets/nb-config.js?v=project/huaxue_v3.18.0-en-9"></script>
+  <script src="js/lodash-4.17.20.min.js"></script>
+  <script src="js/jquery-3.2.1.min.js"></script>
+
+  <script src="js/sensorsdata.min-1.22.7.js"></script>
+  <script src="/vlab/js/other-login.min.js"></script>
+
+  <script src="js/keyboard.min.js"></script>
+
+  <script src="js/gt.js"></script>
+  <script src="assets/libs/tinymce/tinymce.min.js"></script>
+  <script src="assets/nb-bootstrap-common-css.js"></script>
+  <script src="js/sw.js"></script>
+
+  <script src="assets/nb-utils.min.js?v=project/huaxue_v3.18.0-en-9"></script>
+  <script src="assets/postmate.min.js?v=project/huaxue_v3.18.0-en-9"></script>
+
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- <link rel="stylesheet" href="/vlab/static/quill.bubble.css"> -->
+  <!-- <link href="/vlab/static/quill.snow.css" rel="stylesheet"> -->
+  <!-- <script src="/vlab/js/quill.min.js"></script> -->
+
+  <!-- 微信分享 -->
+  <!-- <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script> -->
+  <link rel="shortcut icon" type="image/x-icon" href="chem.ico" />
+  <style>
+    /* ===== FONT OVERRIDE: Apply Inter everywhere ===== */
+    * {
+      font-family: 'Inter', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif !important;
+      -webkit-font-smoothing: antialiased !important;
+      -moz-osx-font-smoothing: grayscale !important;
+      text-rendering: optimizeLegibility !important;
+    }
+
+    /* LOCAL FIX: Hide back, save, teaching demo buttons */
+    .goback___3-rSP,
+    .save___j3q2q,
+    .preview___2H8al,
+    .headerCenter___3ybzU {
+      display: none !important;
+    }
+
+    /* LOCAL FIX: Hide equipment lock icons */
+    .lockWrap___18q_Z,
+    [data-testid="lock-icon"] {
+      display: none !important;
+    }
+
+    /* ===== LOCAL FIX: Restyle confirm/alert dialog popup ===== */
+    /* Overlay */
+    .ant-modal-mask {
+      background: rgba(0, 0, 0, 0.55) !important;
+      backdrop-filter: blur(3px) !important;
+    }
+
+    /* Modal box — CHỈ áp cho confirm dialog, KHÔNG override settings popup */
+    .ant-modal-confirm .ant-modal-content {
+      border-radius: 16px !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22) !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* Body area */
+    .ant-modal-confirm-body-wrapper {
+      padding: 32px 28px 24px !important;
+    }
+
+    /* Icon area (if any) */
+    .ant-modal-confirm-body>.anticon {
+      display: none !important;
+    }
+
+    /* Title */
+    .ant-modal-confirm-title {
+      font-size: 18px !important;
+      font-weight: 700 !important;
+      color: #1a1a2e !important;
+      text-align: center !important;
+      margin-bottom: 10px !important;
+      letter-spacing: -0.3px !important;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif !important;
+    }
+
+    /* Content text */
+    .ant-modal-confirm-content {
+      font-size: 14px !important;
+      color: #6b7280 !important;
+      text-align: center !important;
+      line-height: 1.7 !important;
+      margin-top: 8px !important;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif !important;
+      letter-spacing: 0.01em !important;
+    }
+
+    /* Buttons row */
+    .ant-modal-confirm-btns {
+      display: flex !important;
+      justify-content: center !important;
+      gap: 12px !important;
+      margin-top: 24px !important;
+      padding-bottom: 4px !important;
+    }
+
+    /* Cancel button */
+    .ant-modal-confirm-btns .ant-btn:not(.ant-btn-primary):not(.ant-btn-dangerous) {
+      border-radius: 8px !important;
+      height: 38px !important;
+      padding: 0 22px !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      border: 1.5px solid #d1d5db !important;
+      color: #374151 !important;
+      background: #fff !important;
+      transition: all 0.2s !important;
+    }
+
+    .ant-modal-confirm-btns .ant-btn:not(.ant-btn-primary):not(.ant-btn-dangerous):hover {
+      border-color: #f97316 !important;
+      color: #f97316 !important;
+    }
+
+    /* Primary/confirm button (orange) */
+    .ant-modal-confirm-btns .ant-btn-primary,
+    .ant-modal-confirm-btns .ant-btn-dangerous {
+      border-radius: 8px !important;
+      height: 38px !important;
+      padding: 0 22px !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
+      background: linear-gradient(135deg, #f97316, #ea580c) !important;
+      border: none !important;
+      color: #fff !important;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35) !important;
+      transition: all 0.2s !important;
+    }
+
+    .ant-modal-confirm-btns .ant-btn-primary:hover,
+    .ant-modal-confirm-btns .ant-btn-dangerous:hover {
+      background: linear-gradient(135deg, #ea580c, #c2410c) !important;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.45) !important;
+      transform: translateY(-1px) !important;
+    }
+
+    /* Close X button */
+    .ant-modal-close {
+      top: 14px !important;
+      right: 14px !important;
+    }
+
+    .ant-modal-close-x {
+      color: #9ca3af !important;
+      font-size: 16px !important;
+    }
+
+    /* ===== Restyle: real confirm popup classes ===== */
+    .ant-modal-body:has(.title___2X-91) {
+      padding: 0 !important;
+    }
+
+    .title___2X-91 {
+      font-size: 18px !important;
+      font-weight: 700 !important;
+      color: #111827 !important;
+      text-align: center !important;
+      padding: 28px 28px 0 !important;
+    }
+
+    .content___1ErHC {
+      font-size: 14px !important;
+      color: #6b7280 !important;
+      text-align: center !important;
+      line-height: 1.7 !important;
+      padding: 12px 28px 0 !important;
+    }
+
+    .btnBox___kDZii {
+      display: flex !important;
+      justify-content: center !important;
+      gap: 12px !important;
+      padding: 24px 28px 28px !important;
+    }
+
+    .btn___1qaXZ {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      height: 38px !important;
+      min-width: 90px !important;
+      padding: 0 24px !important;
+      border-radius: 8px !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      white-space: nowrap !important;
+      transition: all 0.2s ease !important;
+    }
+
+    .cancel___24Ejk {
+      background: #fff !important;
+      border: 1.5px solid #d1d5db !important;
+      color: #374151 !important;
+    }
+
+    .cancel___24Ejk:hover {
+      border-color: #f97316 !important;
+      color: #f97316 !important;
+    }
+
+    .confirm___1EApH {
+      background: linear-gradient(135deg, #f97316, #ea580c) !important;
+      border: none !important;
+      color: #fff !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4) !important;
+    }
+
+    .confirm___1EApH:hover {
+      background: linear-gradient(135deg, #ea580c, #c2410c) !important;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5) !important;
+      transform: translateY(-1px) !important;
+    }
+
+    /* ===== LOCAL FIX: Header layout — THS Logo left, Real buttons right ===== */
+    /* Move headerLeft to RIGHT side — elements keep real layout so Popover positions correctly */
+    .headerLeft___3QkjE {
+      position: absolute !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      left: auto !important;
+      display: flex !important;
+      align-items: center !important;
+      padding: 0 16px !important;
+      gap: 8px !important;
+      background: transparent !important;
+    }
+
+    /* Hide center/preview */
+    .headerCenter___3ybzU,
+    .lastComp___2CPhU {
+      display: none !important;
+    }
+
+    /* Hide unwanted items inside headerLeft */
+    .goback___3-rSP,
+    .save___j3q2q {
+      display: none !important;
+    }
+
+    /* headerLeftWrap — clear button container */
+    .headerLeftWrap___3xzV1 {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+
+    /* headerRight — settings button container */
+    .headerRight___378Cu,
+    .HeaderRightWrap___1ysnp {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+
+    /* ===== Style real "Xóa sạch" button ===== */
+    .clear___1iGxv {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      height: 32px !important;
+      padding: 0 13px !important;
+      border-radius: 7px !important;
+      background: rgba(239, 68, 68, 0.08) !important;
+      border: 1.5px solid rgba(239, 68, 68, 0.38) !important;
+      color: #fca5a5 !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      transition: all 0.18s ease !important;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif !important;
+      white-space: nowrap !important;
+      letter-spacing: 0.01em !important;
+    }
+
+    .clear___1iGxv:hover {
+      background: rgba(239, 68, 68, 0.18) !important;
+      border-color: #ef4444 !important;
+      color: #fff !important;
+      transform: translateY(-1px) !important;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.22) !important;
+    }
+
+    /* Icon thùng rác — đổi màu sang đỏ nhạt khớp text */
+    .clear___1iGxv>div:first-child {
+      filter: brightness(0) saturate(100%) invert(74%) sepia(30%) saturate(700%) hue-rotate(314deg) brightness(105%) contrast(96%) !important;
+      transition: filter 0.18s ease !important;
+    }
+
+    .clear___1iGxv:hover>div:first-child {
+      filter: brightness(0) invert(1) !important;
+    }
+
+    /* ===== Style real "Cài đặt" button ===== */
+    .setting___1LCGN {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      height: 32px !important;
+      padding: 0 13px !important;
+      border-radius: 7px !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+      color: rgba(255, 255, 255, 0.88) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      transition: all 0.18s ease !important;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif !important;
+      white-space: nowrap !important;
+      letter-spacing: 0.01em !important;
+    }
+
+    .setting___1LCGN:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
+      color: #fff !important;
+      transform: translateY(-1px) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16) !important;
+    }
+
+    /* Hide the icon sprite, keep text label */
+    .setting___1LCGN .icon___1nNK_ {
+      display: none !important;
+    }
+
+    /* THS Logo — injected via JS, pinned left */
+    #ths-logo-inject {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+      cursor: default;
+      text-decoration: none !important;
+    }
+
+    #ths-logo-inject img {
+      height: 38px;
+      width: auto;
+      display: block;
+    }
+
+    #ths-logo-inject .ths-logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    #ths-logo-inject .ths-logo-text span:first-child {
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      color: #fff !important;
+      letter-spacing: 0.3px !important;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif !important;
+    }
+
+    #ths-logo-inject .ths-logo-text span:last-child {
+      font-size: 10px !important;
+      font-weight: 500 !important;
+      color: rgba(255, 255, 255, 0.65) !important;
+      letter-spacing: 0.8px !important;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif !important;
+    }
+
+    #nb-experiment-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 8px;
+    }
+
+    #nb-experiment-actions button,
+    #nb-experiment-actions a {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.08);
+      transition: all 0.18s ease;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    #nb-experiment-actions button:hover,
+    #nb-experiment-actions a:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    #nb-experiment-actions .primary {
+      border: 1.5px solid rgba(249, 115, 22, 0.42);
+      background: rgba(249, 115, 22, 0.12);
+      color: #fdba74;
+    }
+
+    #nb-experiment-actions .primary:hover {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: rgba(249, 115, 22, 0.72);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.22);
+    }
+  </style>
+  <link rel="stylesheet" href="/vlab/umi.a81b15ee.css" />
+  <script>
+    window.routerBase = "/vlab/";
+  </script>
+  <script>
+    //! umi version: 3.5.41
+  </script>
+</head>
+
+<body>
+
+  <div id="root"></div>
+
+  <script src="/vlab/umi.ffcb3e70.js"></script>
+
+  <script>
+    // LOCAL BYPASS: Force dismiss loading spinner after app initializes
+    (function () {
+      var MAX_WAIT = 15000;
+      var start = Date.now();
+      var dispatched = false;
+
+      // Override fetch to intercept API calls and return mock data
+      var _fetch = window.fetch;
+      window.fetch = function (url, opts) {
+        var urlStr = (typeof url === 'string' ? url : url.href || url.url || '');
+        // Intercept nobook API calls
+        if (urlStr.includes('nobook.com') || urlStr.includes('storage-backend') || urlStr.includes('passport.nobook')) {
+          var mockResp = { code: 200, data: { isLogin: true, userId: 'local', nickName: 'Local User', isVip: true, token: 'local_token', vipEndTime: '2099-12-31', subjectId: 2, lang: 'en', content: '', name: 'Untitled', id: 'local_001' }, msg: 'success' };
+          return Promise.resolve(new Response(JSON.stringify(mockResp), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        return _fetch.apply(this, arguments);
+      };
+
+      // Also intercept XMLHttpRequest
+      var _open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (method, url) {
+        var urlStr = url || '';
+        if (typeof urlStr === 'string' && (urlStr.includes('nobook.com') && !urlStr.includes('localhost'))) {
+          this._isIntercepted = true;
+          this._interceptUrl = urlStr;
+        }
+        return _open.apply(this, arguments);
+      };
+      var _send = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.send = function (body) {
+        if (this._isIntercepted) {
+          var xhr = this;
+          setTimeout(function () {
+            var mockData = JSON.stringify({ code: 200, data: { isLogin: true, userId: 'local', nickName: 'Local User', isVip: true, token: 'local_token', vipEndTime: '2099-12-31', subjectId: 2, lang: 'en', content: '', name: 'Untitled', id: 'local_001' }, msg: 'success' });
+            Object.defineProperty(xhr, 'readyState', { get: function () { return 4; }, configurable: true });
+            Object.defineProperty(xhr, 'status', { get: function () { return 200; }, configurable: true });
+            Object.defineProperty(xhr, 'responseText', { get: function () { return mockData; }, configurable: true });
+            Object.defineProperty(xhr, 'response', { get: function () { return mockData; }, configurable: true });
+            xhr.dispatchEvent(new Event('load'));
+            if (xhr.onload) xhr.onload();
+            if (xhr.onreadystatechange) xhr.onreadystatechange();
+          }, 50);
+          return;
+        }
+        return _send.apply(this, arguments);
+      };
+
+      // Poll for Redux store and force-hide loading spinner
+      function tryDismissSpinner() {
+        if (dispatched) return;
+        if (Date.now() - start > MAX_WAIT) return;
+
+        // Try to find the Redux store via React DevTools or window
+        try {
+          // Try finding redux dispatch via React root
+          var rootEl = document.getElementById('root');
+          if (!rootEl) { setTimeout(tryDismissSpinner, 500); return; }
+
+          // Look for redux store in window
+          var store = window.__reduxStore || window.store;
+          if (store && store.dispatch) {
+            store.dispatch({ type: 'spinModel/show', payload: false });
+            store.dispatch({ type: 'chemModel/setLoading', payload: false });
+            dispatched = true;
+            return;
+          }
+
+          // Alternative: find React fiber and dispatch via context
+          var fiber = rootEl._reactFiber || rootEl.__reactFiber || rootEl.__reactInternals;
+          if (!fiber) {
+            // Try finding via key
+            var key = Object.keys(rootEl).find(k => k.startsWith('__reactFiber') || k.startsWith('__reactInternalInstance'));
+            if (key) fiber = rootEl[key];
+          }
+
+          if (fiber) {
+            // Traverse fiber tree to find dispatch
+            var node = fiber;
+            var maxDepth = 200;
+            var depth = 0;
+            while (node && depth < maxDepth) {
+              depth++;
+              if (node.memoizedState) {
+                var s = node.memoizedState;
+                while (s) {
+                  if (s.queue && s.queue.dispatch) {
+                    // Found a dispatch! Not specific but try anyway
+                  }
+                  s = s.next;
+                }
+              }
+              if (node.memoizedProps && node.memoizedProps.store && node.memoizedProps.store.dispatch) {
+                var d = node.memoizedProps.store.dispatch;
+                d({ type: 'spinModel/show', payload: false });
+                d({ type: 'spinModel/updateState', payload: { show: false } });
+                dispatched = true;
+                return;
+              }
+              node = node.child || node.sibling || (node.return && node.return.sibling);
+            }
+          }
+        } catch (e) {
+        }
+
+        setTimeout(tryDismissSpinner, 800);
+      }
+
+      // Start trying after a short delay
+      setTimeout(tryDismissSpinner, 3000);
+
+      // === LOCAL FIX: Hide specific header buttons (Back, Save, Teaching demo) ===
+      (function () {
+        function hideHeaderButtons() {
+          // Hide "Teaching demo" button
+          document.querySelectorAll('button, span').forEach(function (el) {
+            var txt = (el.innerText || el.textContent || '').trim();
+            if (txt === 'Teaching demo' || txt === 'Teaching Demo') {
+              var btn = el.closest('button') || el;
+              btn.style.cssText = 'display:none!important';
+            }
+          });
+          // Hide "Save" button in header toolbar
+          document.querySelectorAll('[class*="chem"] button, [class*="header"] button, [class*="toolbar"] button, [class*="Header"] button').forEach(function (btn) {
+            var txt = (btn.innerText || '').trim();
+            if (txt === 'Save') btn.style.cssText = 'display:none!important';
+          });
+          // Hide back arrow (first button in header that is an icon-only SVG button)
+          var headers = document.querySelectorAll('[class*="chem-header"], [class*="chemHeader"], [class*="header_header"], [class*="editHeader"]');
+          headers.forEach(function (header) {
+            var btns = header.querySelectorAll('button');
+            btns.forEach(function (btn) {
+              var txt = (btn.innerText || '').trim();
+              if (txt === '' && btn.querySelector('svg')) {
+                btn.style.cssText = 'display:none!important';
+              }
+            });
+          });
+        }
+        setTimeout(hideHeaderButtons, 1000);
+        setTimeout(hideHeaderButtons, 2500);
+        setTimeout(hideHeaderButtons, 5000);
+        new MutationObserver(hideHeaderButtons).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+
+      // === LOCAL FIX: Unlock all equipment (remove VIP lock overlays) ===
+      (function () {
+        function unlockEquipment() {
+          // Remove lock icon DOM nodes entirely
+          document.querySelectorAll('[data-testid="lock-icon"], .lockWrap___18q_Z, .lock___2rDz_').forEach(function (el) {
+            el.style.cssText = 'display:none!important';
+            // Also make the parent item fully interactive
+            var parent = el.closest('[class*="item"]') || el.closest('[class*="Item"]') || el.parentElement;
+            if (parent) {
+              parent.style.pointerEvents = 'auto';
+              parent.style.opacity = '1';
+            }
+          });
+          // Remove any class that indicates "locked" state from equipment items
+          document.querySelectorAll('[class*="locked"], [class*="Locked"], [class*="disable"], [class*="Disable"]').forEach(function (el) {
+            if (el.querySelector('svg') || el.querySelector('[class*="icon"]')) {
+              el.style.pointerEvents = 'auto';
+              el.style.opacity = '1';
+            }
+          });
+        }
+        // Run periodically and watch DOM
+        setTimeout(unlockEquipment, 2000);
+        setTimeout(unlockEquipment, 4000);
+        setInterval(unlockEquipment, 3000);
+        new MutationObserver(unlockEquipment).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+
+      // === LOCAL FIX: Inject THS Logo into header ===
+      (function () {
+        function getHeader() {
+          return document.getElementById('header_wrap') ||
+            document.querySelector('[class*="header___"]');
+        }
+
+        function injectTHSLogo() {
+          var header = getHeader();
+          if (!header || document.getElementById('ths-logo-inject')) return;
+          var logo = document.createElement('div');
+          logo.id = 'ths-logo-inject';
+          logo.innerHTML = [
+            '<img src="/favicon.svg"',
+            '     onerror="this.style.display=\'none\'"',
+            '     alt="THS Logo" />',
+            '<div class="ths-logo-text">',
+            '  <span>TRƯỜNG HỌC SỐ</span>',
+            '  <span>QUỐC GIA VIỆT NAM</span>',
+            '</div>'
+          ].join('');
+          header.appendChild(logo);
+        }
+
+        function injectExperimentHeaderButtons() {
+          var header = getHeader();
+          if (!header || document.getElementById('nb-experiment-actions')) return;
+
+          var host = header.querySelector('.headerLeftWrap___3xzV1') ||
+            header.querySelector('.headerLeft___3QkjE') ||
+            header;
+          if (!host) return;
+
+          var actions = document.createElement('div');
+          actions.id = 'nb-experiment-actions';
+
+          var link = document.createElement('a');
+          link.href = '#';
+          link.textContent = __vt('Kho thí nghiệm');
+          link.addEventListener('click', function (event) {
+            event.preventDefault();
+            showNbPopup({
+              title: __vt('Xác nhận thoát'),
+              message: __vt('Bạn có muốn thoát màn hình hiện tại để vào Kho thí nghiệm không?'),
+              okText: __vt('Thoát'),
+              cancelText: __vt('Ở lại'),
+              tone: 'danger',
+              onClose: function (confirmed) {
+                if (confirmed) {
+                  try {
+                    window.sessionStorage.setItem('ths-transition-splash', '1');
+                  } catch (e) { }
+                  window.parent.postMessage({ type: 'edulab-vlab:open-saved' }, window.location.origin);
+                }
+              }
+            });
+          });
+
+          var saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'primary';
+          saveBtn.textContent = __vt('Lưu thí nghiệm');
+          saveBtn.addEventListener('click', function () {
+            if (typeof window.__nbSaveExperiment === 'function') {
+              window.__nbSaveExperiment();
+            }
+          });
+
+          actions.appendChild(link);
+          actions.appendChild(saveBtn);
+          host.appendChild(actions);
+        }
+
+        function ensureHeaderDecor() {
+          // EduLab's own header sits above the lab, so no logo is injected here.
+          injectExperimentHeaderButtons();
+        }
+
+        setTimeout(ensureHeaderDecor, 600);
+        setTimeout(ensureHeaderDecor, 2000);
+        setTimeout(ensureHeaderDecor, 4000);
+        new MutationObserver(function () {
+          if (!document.getElementById('ths-logo-inject') || !document.getElementById('nb-experiment-actions')) ensureHeaderDecor();
+        }).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+
+      // === LOCAL FIX: THS brand in loading screen ===
+      (function () {
+        var ID = 'ths-load-brand';
+        var overlay = null;
+
+        function inject() {
+          if (document.getElementById(ID)) return;
+          var root = document.getElementById('root');
+          if (!root || !root.firstElementChild) return;
+          overlay = root.firstElementChild;
+
+          // Move flask up
+          if (!overlay._up) {
+            overlay._up = true;
+            overlay.style.marginTop = '-40px';
+          }
+
+          var el = document.createElement('div');
+          el.id = ID;
+          el.style.cssText = 'position:fixed;top:72%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;text-align:center;z-index:2147483647';
+          el.innerHTML =
+            '<img src="/favicon.svg" onerror="this.style.display=\'none\'" alt="THS" style="height:44px;width:auto;" />' +
+            '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">' +
+            '<span style="font-size:13px;font-weight:700;color:#fff;letter-spacing:0.4px;font-family:Inter,sans-serif;">EduLab</span>' +
+            '<span style="font-size:9.5px;color:rgba(255,255,255,0.5);letter-spacing:1.2px;font-family:Inter,sans-serif;">' + __vt('PHÒNG THÍ NGHIỆM ẢO') + '</span>' +
+            '</div>';
+          document.body.appendChild(el);
+        }
+
+        function remove() {
+          var el = document.getElementById(ID);
+          if (!el || el._done) return;
+          el._done = true;
+          el.style.transition = 'opacity 0.4s';
+          el.style.opacity = '0';
+          setTimeout(function () { el.parentNode && el.parentNode.removeChild(el); }, 450);
+        }
+
+        new MutationObserver(function (_, obs) {
+          inject();
+          // React re-renders overlay with new className when loading finishes
+          // OR detect that header is now visible (has height > 0)
+          var header = document.querySelector('[class*="header___"]');
+          var headerVisible = header && header.offsetHeight > 0;
+          var overlayChanged = overlay && overlay._initClass && overlay.className !== overlay._initClass;
+          if (overlayChanged || headerVisible) {
+            obs.disconnect();
+            setTimeout(remove, 4000);
+          }
+          // Save initial class on first inject
+          if (overlay && !overlay._initClass && overlay.className) {
+            overlay._initClass = overlay.className;
+          }
+        }).observe(document.getElementById('root') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+        setTimeout(remove, 4000);
+      })();
+
+      // === LOCAL FIX: Lock document.title + favicon to custom brand ===
+      (function () {
+        var TITLE = 'EduLab — Virtual Laboratory';
+        var FAVICON = '/favicon.svg';
+
+        // Force favicon via JS (bypasses browser cache on <link rel="icon">)
+        function setFavicon() {
+          // Remove all existing favicon links
+          document.querySelectorAll('link[rel*="icon"]').forEach(function (el) { el.remove(); });
+          // Create new one with cache-busting timestamp
+          var link = document.createElement('link');
+          link.rel = 'icon';
+          link.type = 'image/svg+xml';
+          link.href = FAVICON + '?v=' + Date.now();
+          document.head.appendChild(link);
+        }
+        setFavicon();
+
+        // Lock title
+        document.title = TITLE;
+        var titleEl = document.querySelector('title');
+        if (titleEl) {
+          new MutationObserver(function () {
+            if (document.title !== TITLE) document.title = TITLE;
+          }).observe(titleEl, { childList: true, characterData: true, subtree: true });
+        }
+        setInterval(function () {
+          if (document.title !== TITLE) document.title = TITLE;
+        }, 2000);
+      })();
+
+    })();
+  </script>
+  <!-- NB Sync Bridge -->
+  <script src="/vlab/js/nb-sync-bridge.js"></script>
+</body>
+
+</html>

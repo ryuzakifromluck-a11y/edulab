@@ -6,7 +6,8 @@ import type { Plugin, ResolvedConfig } from 'vite'
 /**
  * Files in dist/ that are never precached: the worker itself, host config, source maps,
  * and files only crawlers and link previews fetch (OG images, store screenshots, sitemap),
- * which would only cost students mobile data.
+ * which would only cost students mobile data, and the ~100 MB chemistry Virtual Laboratory
+ * runtime in vlab/, which the browser caches normally when it is opened.
  */
 export const SKIP: RegExp[] = [
   /^sw\.js$/,
@@ -18,6 +19,9 @@ export const SKIP: RegExp[] = [
   /^robots\.txt$/,
   /^sitemap\.xml$/,
   /^precache-manifest\.json$/,
+  /^vlab\//,
+  // The physics Virtual Laboratory runtime (~56 MB), same reason.
+  /^vlab-physics\//,
 ]
 
 /** Warn when one precached file is bigger than this; it is downloaded on every install. */

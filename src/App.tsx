@@ -1,11 +1,12 @@
 import { lazy } from 'react'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import HomePage from './pages/HomePage'
 import RouteErrorPage from './pages/RouteErrorPage'
 
 const SubjectPage = lazy(() => import('./pages/SubjectPage'))
 const ExperimentRoute = lazy(() => import('./pages/ExperimentRoute'))
+const EquipmentPage = lazy(() => import('./pages/EquipmentPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const ImpactPage = lazy(() => import('./pages/ImpactPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
@@ -23,12 +24,17 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/physics', element: <SubjectPage subject="physics" /> },
+      { path: '/physics/grade-6', element: <SubjectPage subject="physics" tab="grade6" /> },
+      { path: '/physics/lab', element: <SubjectPage subject="physics" tab="lab" /> },
       { path: '/physics/:id', element: <ExperimentRoute subject="physics" /> },
       { path: '/chemistry', element: <SubjectPage subject="chemistry" /> },
-      { path: '/chemistry/items', element: <SubjectPage subject="chemistry" tab="items" /> },
+      { path: '/chemistry/lab', element: <SubjectPage subject="chemistry" tab="lab" /> },
+      // The old "Lab equipment" tab grew into the Virtual Laboratory.
+      { path: '/chemistry/items', element: <Navigate to="/chemistry/lab" replace /> },
       { path: '/chemistry/:id', element: <ExperimentRoute subject="chemistry" /> },
       { path: '/biology', element: <SubjectPage subject="biology" /> },
       { path: '/biology/:id', element: <ExperimentRoute subject="biology" /> },
+      { path: '/equipment', element: <EquipmentPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/impact', element: <ImpactPage /> },
       { path: '/account', element: <AccountPage /> },

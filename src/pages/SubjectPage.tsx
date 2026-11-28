@@ -1,8 +1,9 @@
-import { Beaker, FlaskConical, Search, X } from 'lucide-react'
+import { FlaskConical, GraduationCap, Microscope, Search, X } from 'lucide-react'
 import { lazy, Suspense, useMemo, useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageLoader } from '../components/PageLoader'
+import { Grade6Catalog } from '../components/grade6/Grade6Catalog'
 import { ExperimentCard } from '../components/ExperimentCard'
 import { Segmented } from '../components/lab/controls'
 import { Button, Container } from '../components/ui/primitives'
@@ -14,14 +15,19 @@ type DurationFilter = 'any' | 'short' | 'medium' | 'long'
 type SortKey = 'recommended' | 'title' | 'duration' | 'difficulty'
 type StatusFilter = 'all' | 'available' | 'planned'
 
-const ChemistryItemsPage = lazy(() => import('./ChemistryItemsPage'))
+// The original laboratory runtimes from public/vlab/ and public/vlab-physics/, shown in a same-site iframe.
+const ChemistryLab = lazy(() => import('../components/virtualLab/OriginalLab'))
+const PhysicsLab = lazy(() => import('../components/virtualLab/PhysicsLab'))
 
-export type SubjectTab = 'experiments' | 'items'
+export type SubjectTab = 'experiments' | 'grade6' | 'lab'
 
-/** Subjects with an Items (lab equipment) tab next to their experiments. */
-const SUBJECT_TABS: Partial<Record<Subject, SubjectTab[]>> = { chemistry: ['experiments', 'items'] }
+/** Subjects with a Virtual Laboratory tab next to their experiments. */
+const SUBJECT_TABS: Partial<Record<Subject, SubjectTab[]>> = {
+  chemistry: ['experiments', 'lab'],
+  physics: ['experiments', 'grade6', 'lab'],
+}
 
-const tabPath = (subject: Subject, tab: SubjectTab) => (tab === 'experiments' ? `/${subject}` : `/${subject}/${tab}`)
+const tabPath = (subject: Subject, tab: SubjectTab) => (tab === 'experiments' ? `/${subject}` : tab === 'grade6' ? `/${subject}/grade-6` : `/${subject}/${tab}`)
 
 const matchesDuration = (d: number, f: DurationFilter) =>
   f === 'any' || (f === 'short' && d <= 15) || (f === 'medium' && d > 15 && d <= 25) || (f === 'long' && d > 25)
@@ -87,6 +93,32 @@ export default function SubjectPage({ subject, tab = 'experiments' }: { subject:
   const filtersActive = q || category !== 'all' || difficulty !== 'any' || duration !== 'any' || status !== 'all'
   const selectClass = 'h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink'
 
+  if (activeTab === 'grade6') {
+    return (
+      <>
+        <h1 className="sr-only">{t('g6.catalog.title')}</h1>
+        {tabs && <SubjectTabs subject={subject} tabs={tabs} active={activeTab} />}
+        <section {...tabPanelProps('grade6')} aria-label={t('g6.catalog.title')}>
+          <Grade6Catalog />
+        </section>
+      </>
+    )
+  }
+
+  if (activeTab === 'lab') {
+    return (
+      <>
+        <h1 className="sr-only">{t('vlab.pageTitle', { subject: t(`subject.${subject}.title`) })}</h1>
+        {tabs && <SubjectTabs subject={subject} tabs={tabs} active={activeTab} />}
+        <section {...tabPanelProps('lab')} aria-label={t('vlab.title')}>
+          <Suspense fallback={<PageLoader />}>
+            {subject === 'physics' ? <PhysicsLab /> : <ChemistryLab />}
+          </Suspense>
+        </section>
+      </>
+    )
+  }
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-line">
@@ -124,19 +156,6 @@ export default function SubjectPage({ subject, tab = 'experiments' }: { subject:
 
       {tabs && <SubjectTabs subject={subject} tabs={tabs} active={activeTab} />}
 
-      {activeTab === 'items' ? (
-        <section className="py-8 sm:py-10" {...(tabs ? tabPanelProps('items') : {})}>
-          <Container>
-            <div className="mb-6 flex flex-col gap-1">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">{t('chemItems.title')}</h2>
-              <p className="max-w-3xl text-sm text-muted">{t('chemItems.intro')}</p>
-            </div>
-            <Suspense fallback={<PageLoader />}>
-              <ChemistryItemsPage />
-            </Suspense>
-          </Container>
-        </section>
-      ) : (
         <div {...(tabs ? tabPanelProps('experiments') : {})}>
         {/* Featured strip */}
         <section className="py-12" aria-labelledby="subject-featured">
@@ -264,7 +283,6 @@ export default function SubjectPage({ subject, tab = 'experiments' }: { subject:
           </Container>
         </section>
         </div>
-      )}
     </>
   )
 }
@@ -273,11 +291,11 @@ const tabId = (tab: SubjectTab) => `subject-tab-${tab}`
 const panelId = (tab: SubjectTab) => `subject-panel-${tab}`
 const tabPanelProps = (tab: SubjectTab) => ({ role: 'tabpanel', id: panelId(tab), 'aria-labelledby': tabId(tab), tabIndex: -1 })
 
-const TAB_ICON = { experiments: FlaskConical, items: Beaker } as const
+const TAB_ICON = { experiments: FlaskConical, grade6: GraduationCap, lab: Microscope } as const
 
 /**
- * Experiments | Items switcher (WAI-ARIA tabs). Each tab has its own URL (/chemistry and
- * /chemistry/items) so the Items view can be linked; arrow keys, Home and End move between tabs.
+ * Experiments | Virtual Laboratory switcher (WAI-ARIA tabs). Each tab has its own URL (/chemistry
+ * and /chemistry/lab) so the lab can be linked; arrow keys, Home and End move between tabs.
  */
 function SubjectTabs({ subject, tabs, active }: { subject: Subject; tabs: SubjectTab[]; active: SubjectTab }) {
   const { t } = useTranslation()

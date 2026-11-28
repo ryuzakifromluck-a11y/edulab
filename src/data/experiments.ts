@@ -75,6 +75,8 @@ export interface Experiment {
   illustration: IllustrationId
   /** Opens the hypothesis stage (predict → test → compare) on the experiment page. Needs a spec in `data/hypotheses.ts`. */
   hasHypothesis?: boolean
+  /** School grade the experiment is written for (Grade 6 experiments: see `data/grade6.ts`). */
+  grade?: number
 }
 
 export const EXPERIMENTS: Experiment[] = [
@@ -97,7 +99,17 @@ export const EXPERIMENTS: Experiment[] = [
   { id: 'ballistic-pendulum', subject: 'physics', category: 'mechanics', difficulty: 'intermediate', duration: 20, status: 'available', order: 21, illustration: 'pendulum', hasHypothesis: true },
   { id: 'rc-circuit-charging', subject: 'physics', category: 'electricity', difficulty: 'beginner', duration: 15, status: 'available', order: 22, illustration: 'circuit', hasHypothesis: true },
   { id: 'rc-circuit-discharging', subject: 'physics', category: 'electricity', difficulty: 'beginner', duration: 15, status: 'available', order: 23, illustration: 'circuit', hasHypothesis: true },
+  { id: 'circuit-builder', subject: 'physics', category: 'electricity', difficulty: 'intermediate', duration: 20, status: 'available', order: 25, illustration: 'circuit' },
   { id: 'archimedes-principle', subject: 'physics', category: 'propertiesOfMatter', difficulty: 'beginner', duration: 15, status: 'available', order: 24, illustration: 'beaker', hasHypothesis: true },
+  // Physics — Grade 6 (6-sinf). Written for 11–12 year olds; their textbook status lives in data/grade6.ts.
+  { id: 'diffusion-liquids', subject: 'physics', category: 'propertiesOfMatter', difficulty: 'beginner', duration: 15, status: 'available', order: 30, illustration: 'beaker', hasHypothesis: true, grade: 6 },
+  { id: 'mass-balance', subject: 'physics', category: 'propertiesOfMatter', difficulty: 'beginner', duration: 15, status: 'available', order: 31, illustration: 'forces', hasHypothesis: true, grade: 6 },
+  { id: 'solid-density', subject: 'physics', category: 'propertiesOfMatter', difficulty: 'beginner', duration: 20, status: 'available', order: 32, illustration: 'beaker', hasHypothesis: true, grade: 6 },
+  { id: 'force-dynamometer', subject: 'physics', category: 'mechanics', difficulty: 'beginner', duration: 15, status: 'available', order: 33, illustration: 'spring', hasHypothesis: true, grade: 6 },
+  { id: 'archimedes-force', subject: 'physics', category: 'propertiesOfMatter', difficulty: 'beginner', duration: 20, status: 'available', order: 34, illustration: 'beaker', hasHypothesis: true, grade: 6 },
+  { id: 'lever-equilibrium', subject: 'physics', category: 'mechanics', difficulty: 'beginner', duration: 20, status: 'available', order: 35, illustration: 'forces', hasHypothesis: true, grade: 6 },
+  { id: 'temperature-thermometer', subject: 'physics', category: 'thermodynamics', difficulty: 'beginner', duration: 15, status: 'available', order: 36, illustration: 'heat', hasHypothesis: true, grade: 6 },
+  { id: 'plane-mirror-reflection', subject: 'physics', category: 'optics', difficulty: 'beginner', duration: 15, status: 'available', order: 37, illustration: 'optics', hasHypothesis: true, grade: 6 },
   // Chemistry — available
   { id: 'titration', subject: 'chemistry', category: 'acidsBases', difficulty: 'intermediate', duration: 25, status: 'available', featured: true, order: 1, illustration: 'titration', hasHypothesis: true },
   // Chemistry — thermochemistry, solutions, equilibrium

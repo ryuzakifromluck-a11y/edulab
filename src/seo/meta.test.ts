@@ -34,9 +34,16 @@ describe('resolvePageMeta', () => {
     expect(meta('/chemistry')).toMatchObject({ title: 'Chemistry Laboratory · EduLab', image: '/og/chemistry.png' })
   })
 
-  it('indexes the chemistry Items tab as its own page', () => {
-    expect(meta('/chemistry/items')).toMatchObject({ title: 'Chemistry lab equipment and reagents · EduLab', image: '/og/chemistry.png', noindex: false })
-    expect(sitemapPaths()).toContain('/chemistry/items')
+  it('indexes the chemistry Virtual Laboratory tab as its own page', () => {
+    expect(meta('/chemistry/lab')).toMatchObject({ title: 'Chemistry Virtual Laboratory · EduLab', image: '/og/chemistry.png', noindex: false })
+    expect(sitemapPaths()).toContain('/chemistry/lab')
+  })
+
+  it('indexes the equipment catalogue before the experiments', () => {
+    expect(meta('/equipment')).toMatchObject({ title: 'Laboratory Equipment · EduLab', description: en.equipment.intro, noindex: false })
+    const paths = sitemapPaths()
+    expect(paths.indexOf('/equipment')).toBe(4)
+    expect(paths.indexOf('/equipment')).toBeLessThan(paths.indexOf('/physics/pendulum'))
   })
 
   it('ignores a trailing slash', () => {
