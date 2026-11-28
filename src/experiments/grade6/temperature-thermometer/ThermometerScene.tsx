@@ -1,10 +1,10 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { BEAKER as BK, BeakerModel } from '../../../components/equipment/models/Grade6Instruments'
+import { BEAKER as BK, BeakerModel, MeasuringCylinderModel } from '../../../components/equipment/models/Grade6Instruments'
 import { Thermometer } from '../../../components/equipment/models/EquipmentModel'
 import { Label3D } from '../../../components/lab/Label3D'
-import { BOILING, columnFraction, type ThermometerRun, type ThermometerType } from '../../../engines/grade6/thermometer'
+import { BOILING, columnFraction, type MixStage, type ThermometerRun, type ThermometerType } from '../../../engines/grade6/thermometer'
 import { Bench, LabLights } from '../../shared/three'
 import { LabStand } from '../shared/Stand'
 
@@ -12,6 +12,8 @@ const LEVEL = 0.62
 const BEAKER_Y = 0.83
 const ARM_Y = 2.62
 const TH_SCALE = 1.15
+/** Mixing: the measuring cylinder with the hot water stands to the right of the bowl. */
+const CYL_X = 0.95
 
 /** Numbered marks for a thermometer scale, from the bottom. */
 export function thermoLabels(th: ThermometerType) {
@@ -46,16 +48,37 @@ function Bubbles({ active }: { active: boolean }) {
   )
 }
 
-export function ThermometerScene({ run, th, heater, inWater, label }: { run: ThermometerRun; th: ThermometerType; heater: boolean; inWater: boolean; label: string }) {
+export function ThermometerScene({
+  run,
+  th,
+  heater,
+  inWater,
+  label,
+  mix,
+}: {
+  run: ThermometerRun
+  th: ThermometerType
+  heater: boolean
+  inWater: boolean
+  label: string
+  /** The mixing lab work: which step, so the vessels and the thermometer are placed for it. */
+  mix?: MixStage
+}) {
   const labels = useMemo(() => thermoLabels(th), [th])
   const thermoGroup = useRef<THREE.Group>(null)
   const plate = useRef<THREE.MeshStandardMaterial>(null)
   // The thermometer is redrawn by React at ~10 Hz with the latest reading.
   const fraction = columnFraction(run.theta, th)
   const thermoY = inWater ? BEAKER_Y + 0.34 : BEAKER_Y + 1.25
+  const thermoX = mix === 'hot' ? CYL_X : 0
+  // Mixing: 100 mL of cold water fills the bowl halfway; after pouring in the hot water it is full.
+  const level = mix ? (mix === 'mixed' ? LEVEL : mix === 'air' ? 0 : LEVEL / 2) : LEVEL
   const threadLen = Math.max(0.05, (ARM_Y - thermoY) / TH_SCALE - 0.76)
   useFrame((_, dt) => {
-    if (thermoGroup.current) thermoGroup.current.position.y += (thermoY - thermoGroup.current.position.y) * Math.min(1, dt * 4)
+    if (thermoGroup.current) {
+      thermoGroup.current.position.y += (thermoY - thermoGroup.current.position.y) * Math.min(1, dt * 4)
+      thermoGroup.current.position.x += (thermoX - thermoGroup.current.position.x) * Math.min(1, dt * 4)
+    }
     if (plate.current) plate.current.emissiveIntensity = heater ? 0.9 : 0
   })
   const iceCubes = run.water < 2
@@ -77,7 +100,7 @@ export function ThermometerScene({ run, th, heater, inWater, label }: { run: The
         <meshStandardMaterial color={heater ? '#e5484d' : '#2a3142'} emissive={heater ? '#e5484d' : '#000'} emissiveIntensity={heater ? 0.6 : 0} />
       </mesh>
       <group position={[0, BEAKER_Y, 0]}>
-        <BeakerModel level={LEVEL} liquid="#7fb8f0" liquidOpacity={0.3}>
+        <BeakerModel level={level} liquid="#7fb8f0" liquidOpacity={0.3}>
           <group position={[0, -BK.bottomY, 0]}>
             <Bubbles active={run.water >= BOILING - 0.5 && heater} />
           </group>
@@ -90,8 +113,13 @@ export function ThermometerScene({ run, th, heater, inWater, label }: { run: The
             ))}
         </BeakerModel>
       </group>
+      {mix && (
+        <group position={[CYL_X, 0.77, 0]}>
+          <MeasuringCylinderModel level={mix === 'mixed' ? 0 : 100} liquid="#f0a07f" />
+        </group>
+      )}
       <LabStand height={2.8} armY={ARM_Y} rodX={-0.85} />
-      <group ref={thermoGroup} position={[0, thermoY, 0.05]} scale={TH_SCALE}>
+      <group ref={thermoGroup} position={[thermoX, thermoY, 0.05]} scale={TH_SCALE}>
         <Thermometer fraction={fraction} labels={labels} minor={th.divisionsPerLabel} turn={0} />
         {/* Thread from the stand arm. */}
         <mesh position={[0, 0.76 + threadLen / 2, 0]}>

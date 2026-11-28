@@ -117,3 +117,28 @@ export class ThermometerRun {
     return Math.abs(surround - this.theta) < divisionValue(this.th) / 2
   }
 }
+
+/* ------------------------------------------------------------------------------------------
+ * Textbook lab work (42-mavzu): air, cold water t₁, hot water t₂, and the two mixed, t₃.
+ * ---------------------------------------------------------------------------------------- */
+
+/** The textbook measures out 100 mL of cold water and 100 mL of hot water. */
+export const MIX_VOLUME = 100
+/** Heat capacity of the small bowl the hot water is poured into, J/°C (it starts at t₁). */
+export const BOWL_HEAT_CAPACITY = 150
+
+/** Steps of the lab work. */
+export type MixStage = 'air' | 'cold' | 'hot' | 'mixed'
+export const MIX_STAGES: MixStage[] = ['air', 'cold', 'hot', 'mixed']
+
+/**
+ * Temperature after pouring hot water (v₂ mL at t₂) into cold water (v₁ mL at t₁) in a bowl.
+ * Heat given by the hot water = heat taken by the cold water and the bowl:
+ *     t₃ = (c·m₁·t₁ + C_bowl·t₁ + c·m₂·t₂) / (c·m₁ + C_bowl + c·m₂)
+ * Without the bowl and with equal amounts this is simply the average (t₁ + t₂) / 2.
+ */
+export function mixTemperature(t1: number, t2: number, v1 = MIX_VOLUME, v2 = MIX_VOLUME, bowl = BOWL_HEAT_CAPACITY): number {
+  const c1 = (v1 / 1000) * WATER_C
+  const c2 = (v2 / 1000) * WATER_C
+  return (c1 * t1 + bowl * t1 + c2 * t2) / (c1 + bowl + c2)
+}

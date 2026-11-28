@@ -91,3 +91,103 @@ export class SpringMotion {
     return stiffness(this.dyn) * this.x
   }
 }
+
+/* ------------------------------------------------------------------------------------------
+ * Textbook lab work (22-mavzu), parts 2 and 3: friction and the elastic force of rubber.
+ * ---------------------------------------------------------------------------------------- */
+
+/** Smooth wooden board with a hook, kg. */
+export const BOARD_MASS = 0.2
+/** Wood on a wooden table: static and sliding friction coefficients. */
+export const MU_STATIC = 0.36
+export const MU_SLIDING = 0.3
+/** The hand pulls the dynamometer slowly and steadily, m/s. */
+export const PULL_SPEED = 0.03
+/** Loads put on the board, kg (the textbook puts a 1 kg weight on it). */
+export const BOARD_LOADS = [0, 0.5, 1, 1.5, 2]
+/** The board is pulled this far along the table, then the hand stops, m. */
+export const MAX_TRAVEL = 0.6
+
+/** Sliding friction on the board with a load, N: F_fr = μ · (m_board + m_load) · g. */
+export const frictionForce = (loadKg: number, g = G6) => MU_SLIDING * (BOARD_MASS + loadKg) * g
+/** Largest force before the board starts to move, N. */
+export const staticFriction = (loadKg: number, g = G6) => MU_STATIC * (BOARD_MASS + loadKg) * g
+
+/**
+ * The board pulled along the table by a dynamometer whose end moves at PULL_SPEED.
+ * The spring force is k · (hand − board) plus the spring's own damping. The board stays
+ * put until that force is bigger than static friction, then slides against sliding friction.
+ * After a short start the board moves steadily and the dynamometer shows F = F_fr.
+ */
+export class FrictionPull {
+  hand = 0
+  board = 0
+  vb = 0
+  moving = false
+  private acc = 0
+  readonly dt = 1 / 960
+  constructor(
+    public loadKg: number,
+    public dyn: DynamometerType,
+    public g = G6,
+  ) {}
+
+  reset() {
+    this.hand = 0
+    this.board = 0
+    this.vb = 0
+    this.moving = false
+  }
+
+  /** Force shown by the spring right now, N. */
+  get force() {
+    return Math.max(0, stiffness(this.dyn) * (this.hand - this.board))
+  }
+
+  /** Stretch of the spring, m (limited by the stop at the end of the scale). */
+  get stretch() {
+    return clamp(this.hand - this.board, 0, SCALE_LENGTH * 1.05)
+  }
+
+  advance(elapsed: number) {
+    this.acc += Math.min(elapsed, 0.1)
+    const k = stiffness(this.dyn)
+    const m = BOARD_MASS + this.loadKg
+    const c = 2 * 0.6 * Math.sqrt(k * m)
+    const Fs = staticFriction(this.loadKg, this.g)
+    const Fk = frictionForce(this.loadKg, this.g)
+    while (this.acc >= this.dt) {
+      const pulling = this.hand < MAX_TRAVEL
+      if (pulling) this.hand += PULL_SPEED * this.dt
+      // The spring cannot stretch past its stop: then the hand drags the board directly.
+      if (this.hand - this.board > SCALE_LENGTH * 1.05) this.board = this.hand - SCALE_LENGTH * 1.05
+      const pull = k * (this.hand - this.board) + c * ((pulling ? PULL_SPEED : 0) - this.vb)
+      if (!this.moving) {
+        if (pull > Fs) this.moving = true
+      }
+      if (this.moving) {
+        this.vb += ((pull - Fk) / m) * this.dt
+        if (this.vb <= 0) {
+          this.vb = 0
+          if (pull <= Fs) this.moving = false
+        }
+        this.board += this.vb * this.dt
+      }
+      this.acc -= this.dt
+    }
+  }
+}
+
+/** Rubber band hung below the dynamometer: unstretched length (m) and stiffness (N/m). */
+export const RUBBER_LENGTH = 0.12
+export const RUBBER_K = 25
+
+/** Length of the rubber band with a force F, m. Folded in two it is half as long and four times as stiff. */
+export function rubberLength(F: number, folded = false) {
+  const l0 = folded ? RUBBER_LENGTH / 2 : RUBBER_LENGTH
+  const k = folded ? RUBBER_K * 4 : RUBBER_K
+  return l0 + Math.max(0, F) / k
+}
+
+/** Stretch of the rubber band, m. */
+export const rubberStretch = (F: number, folded = false) => rubberLength(F, folded) - (folded ? RUBBER_LENGTH / 2 : RUBBER_LENGTH)

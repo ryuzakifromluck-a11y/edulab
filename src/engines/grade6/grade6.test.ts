@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import * as diffusion from './diffusion'
 import * as balance from './balance'
 import * as density from './solidDensity'
+import { WEIGHT_SET } from './balance'
 import * as dyn from './dynamometer'
 import * as arch from './archimedesForce'
 import * as lever from './lever'
 import * as thermo from './thermometer'
 import * as mirror from './planeMirror'
+import * as prism from './prism'
 
 describe('diffusion', () => {
   it('uses the real viscosity of water (≈ 1.0 mPa·s at 20 °C, ≈ 0.35 at 80 °C)', () => {
@@ -92,21 +94,42 @@ describe('balance', () => {
 })
 
 describe('solid density', () => {
-  it('measures ρ = m / (V₂ − V₁) close to the table value', () => {
-    for (const s of density.G6_SOLIDS) {
+  it('part 2: measures ρ = m / (V₂ − V₁) close to the table value', () => {
+    for (const s of density.IRREGULAR) {
       const m = density.scaleReading(s)
       const v1 = 50
       const v2 = density.cylinderLevel(v1, s, 1)
       const rho = density.measuredDensity(m, v1, v2)!
       expect(Math.abs(rho - s.density / 1000) / (s.density / 1000)).toBeLessThan(0.01)
-      expect(density.closestMaterial(rho)).toBe(s.id)
+      expect(density.closestMaterial(rho)).toBe(s.material)
     }
   })
 
+  it('part 1: a block gives V = l₁·l₂·l₃ from the ruler', () => {
+    for (const s of density.BLOCKS) {
+      const l = density.rulerReadings(s)!
+      const rho = density.densityOf(density.scaleReading(s), density.blockVolume(l))!
+      expect(Math.abs(rho - s.density / 1000) / (s.density / 1000)).toBeLessThan(0.01)
+      expect(density.closestMaterial(rho)).toBe(s.material)
+    }
+    const al = density.g6SolidById('aluminiumBlock')
+    expect(density.blockVolume(density.rulerReadings(al)!)).toBe(24)
+    expect(density.scaleReading(al)).toBeCloseTo(64.8, 5)
+  })
+
+  it('balances the body with weights from the school set', () => {
+    for (const s of density.G6_SOLIDS) {
+      const m = density.scaleReading(s)
+      const sum = density.weightsFor(m).reduce((a, i) => a + WEIGHT_SET[i], 0)
+      expect(sum).toBeCloseTo(m, 5)
+    }
+    expect(density.weightsFor(64.8).map((i) => WEIGHT_SET[i])).toEqual([50, 10, 2, 2, 0.5, 0.2, 0.1])
+  })
+
   it('has no volume before the body is in the water', () => {
-    const s = density.g6SolidById('steel')
+    const s = density.g6SolidById('stone')
     expect(density.cylinderLevel(60, s, 0)).toBe(60)
-    expect(density.measuredDensity(125.6, 60, 60)).toBeNull()
+    expect(density.measuredDensity(55.7, 60, 60)).toBeNull()
     expect(density.overflows(90, s)).toBe(true)
   })
 })
@@ -134,6 +157,36 @@ describe('dynamometer', () => {
 
   it('weighs less on the Moon', () => {
     expect(dyn.weight(1, 1.62)).toBeLessThan(dyn.weight(1))
+  })
+})
+
+describe('dynamometer: friction and rubber (lab parts 2 and 3)', () => {
+  it('a board pulled steadily shows the sliding friction, after a peak at the start', () => {
+    for (const load of dyn.BOARD_LOADS) {
+      const pull = new dyn.FrictionPull(load, dyn.dynamometerById('d10'))
+      let peak = 0
+      for (let i = 0; i < 400; i++) {
+        pull.advance(0.02)
+        peak = Math.max(peak, pull.force)
+      }
+      const Fk = dyn.frictionForce(load)
+      expect(pull.moving).toBe(true)
+      expect(Math.abs(pull.force - Fk)).toBeLessThan(0.05)
+      expect(peak).toBeGreaterThan(Fk)
+      expect(peak).toBeLessThan(dyn.staticFriction(load) * 1.1)
+    }
+  })
+
+  it('friction grows with the load on the board', () => {
+    expect(dyn.frictionForce(1)).toBeGreaterThan(dyn.frictionForce(0))
+    expect(dyn.frictionForce(1) / dyn.frictionForce(0)).toBeCloseTo(6, 5)
+  })
+
+  it('rubber stretches in proportion to the force; folded in two it stretches a quarter as much', () => {
+    expect(dyn.rubberStretch(1)).toBeCloseTo(0.04, 6)
+    expect(dyn.rubberStretch(2)).toBeCloseTo(0.08, 6)
+    expect(dyn.rubberStretch(2, true)).toBeCloseTo(0.02, 6)
+    expect(dyn.rubberLength(0)).toBeCloseTo(0.12, 6)
   })
 })
 
@@ -229,6 +282,22 @@ describe('thermometer', () => {
   })
 })
 
+describe('thermometer: mixing cold and hot water (lab work)', () => {
+  it('equal amounts without a bowl give the average temperature', () => {
+    expect(thermo.mixTemperature(20, 60, 100, 100, 0)).toBeCloseTo(40, 6)
+  })
+
+  it('the bowl takes some heat, so the mixture is a little cooler than the average', () => {
+    const t3 = thermo.mixTemperature(18, 70)
+    expect(t3).toBeLessThan((18 + 70) / 2)
+    expect(t3).toBeGreaterThan((18 + 70) / 2 - 4)
+  })
+
+  it('more hot water gives a warmer mixture', () => {
+    expect(thermo.mixTemperature(20, 70, 100, 150)).toBeGreaterThan(thermo.mixTemperature(20, 70, 100, 100))
+  })
+})
+
 describe('plane mirror', () => {
   it('angle of reflection equals angle of incidence', () => {
     for (const a of [0, 15, 30, 45, 60, 80]) {
@@ -251,5 +320,65 @@ describe('plane mirror', () => {
     const img = mirror.imagePoint(p, n)
     expect(img[1]).toBeCloseTo(-12, 12)
     expect(mirror.distanceToMirror(img, n)).toBeCloseTo(mirror.distanceToMirror(p, n), 12)
+  })
+})
+
+describe('glass prism and the spectrum', () => {
+  const crown = prism.glassById('crown')
+
+  it('uses real refractive indices (crown glass n ≈ 1.517 for yellow light)', () => {
+    expect(prism.refractiveIndex(crown, 589)).toBeCloseTo(1.5167, 3)
+    expect(prism.refractiveIndex(prism.glassById('flint'), 589)).toBeCloseTo(1.62, 2)
+    expect(prism.speedInGlass(crown, 589)).toBeGreaterThan(195000)
+    expect(prism.speedInGlass(crown, 589)).toBeLessThan(200000)
+  })
+
+  it('violet is bent the most and red the least, in the textbook order', () => {
+    const s = prism.spectrum(crown, 60, 50, 1)
+    const devs = s.colors.map((c) => c.deviation!)
+    for (let i = 1; i < devs.length; i++) expect(devs[i]).toBeGreaterThan(devs[i - 1])
+    expect(s.colors.map((c) => c.id)).toEqual(['red', 'orange', 'yellow', 'green', 'lightBlue', 'blue', 'violet'])
+  })
+
+  it('a 60° crown prism near minimum deviation turns yellow light by about 38.6°', () => {
+    const n = prism.refractiveIndex(crown, 589)
+    const i = prism.minDeviationIncidence(n, 60)
+    const p = prism.throughPrism(n, 60, i)!
+    expect(p.deviation).toBeCloseTo(38.6, 0)
+    expect(p.theta2).toBeCloseTo(30, 5)
+  })
+
+  it('the spectrum is wider for a wider prism, for flint glass and for a farther screen', () => {
+    const w = (g: string, a: number, L: number, inc = 55) => prism.spectrum(prism.glassById(g), a, inc, L).width!
+    expect(w('crown', 60, 1)).toBeGreaterThan(w('crown', 45, 1))
+    expect(w('crown', 45, 1)).toBeGreaterThan(w('crown', 30, 1))
+    expect(w('flint', 60, 1)).toBeGreaterThan(w('crown', 60, 1))
+    expect(w('crown', 60, 2)).toBeCloseTo(2 * w('crown', 60, 1), 1)
+    expect(w('crown', 60, 1)).toBeGreaterThan(1)
+    expect(w('crown', 60, 1)).toBeLessThan(5)
+  })
+
+  it('light cannot leave the prism when it meets the second face too steeply', () => {
+    const s = prism.spectrum(prism.glassById('denseFlint'), 60, 25, 1)
+    expect(s.blocked).toBe(true)
+    expect(s.width).toBeNull()
+  })
+
+  it('one colour sent in comes out as one colour, without spreading', () => {
+    const s = prism.spectrum(crown, 60, 50, 1, 'green')
+    expect(s.colors).toHaveLength(1)
+    expect(s.width).toBe(0)
+  })
+
+  it('the drawn rays turn by the same angle as the formula', () => {
+    for (const inc of [40, 50, 60]) {
+      const g = prism.prismGeometry(crown, 60, inc, 1)
+      const s = prism.spectrum(crown, 60, inc, 1)
+      g.rays.forEach((r, k) => {
+        expect(r).not.toBeNull()
+        // The beam came along +x (angle 0); a ray bent towards the base points below it.
+        expect(-prism.angleOf(r!.dir)).toBeCloseTo(s.colors[k].deviation!, 6)
+      })
+    }
   })
 })

@@ -18,7 +18,12 @@ export function useStringList(key: string): string[] {
 export function TextbookBadge({ status, className }: { status: TextbookStatus; className?: string }) {
   const { t } = useTranslation()
   return (
-    <Badge className={clsx(status === 'unverified' ? 'bg-warn-soft text-warn' : 'bg-chemistry-soft text-chemistry-ink', className)}>
+    <Badge
+      className={clsx(
+        status === 'unverified' ? 'bg-warn-soft text-warn' : status === 'textbookTopic' || status === 'additional' ? 'bg-surface-2 text-muted' : 'bg-chemistry-soft text-chemistry-ink',
+        className,
+      )}
+    >
       <BookMarked className="h-3.5 w-3.5" aria-hidden />
       {t(`g6.status.${status}`)}
     </Badge>
@@ -53,6 +58,7 @@ export function Grade6Lesson({ experimentId, equipment }: { experimentId: string
             {SECTION_LETTER[topic.section]}. {t(`g6.sections.${topic.section}`)}
           </Badge>
         )}
+        {topic?.lesson !== undefined && <Badge className="bg-surface-2 text-muted">{t('g6.lessonNo', { n: topic.lesson })}</Badge>}
         {topic && <TextbookBadge status={topic.textbook} />}
       </header>
       <div className="grid gap-5 p-5 lg:grid-cols-3">
@@ -114,7 +120,7 @@ export function Grade6Lesson({ experimentId, equipment }: { experimentId: string
               {materials.join(', ')}
             </p>
           )}
-          <p className="mt-2 text-xs text-faint">{t('g6.lesson.view3dHint')}</p>
+          {equipment.length > 0 && <p className="mt-2 text-xs text-faint">{t('g6.lesson.view3dHint')}</p>}
         </div>
       </div>
       {viewing && (

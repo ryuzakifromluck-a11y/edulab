@@ -1,15 +1,18 @@
-import { ArrowRight, BookMarked, Lock, TriangleAlert } from 'lucide-react'
+import { ArrowRight, BookMarked, BookOpen, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { EXPERIMENTS, experimentPath, findExperiment } from '../../data/experiments'
-import { GRADE6_SECTIONS, SECTION_LETTER, topicsBySection, type Grade6Topic, type TextbookStatus } from '../../data/grade6'
+import { GRADE6_SECTIONS, GRADE6_TOPICS, SECTION_LETTER, topicsBySection, type Grade6Topic, type TextbookStatus } from '../../data/grade6'
 import { TextbookBadge } from '../../experiments/grade6/shared/Grade6Lesson'
 import { CompletedBadge } from '../lab/CompletionPanel'
 import { DurationBadge } from '../ui/badges'
 import { Container } from '../ui/primitives'
 import { clsx } from 'clsx'
 
-const STATUSES: TextbookStatus[] = ['officialLab', 'officialDemo', 'additional', 'unverified']
+/** Statuses shown in the legend: only those some topic actually has. */
+const STATUSES: TextbookStatus[] = (['officialLab', 'officialDemo', 'textbookTopic', 'additional', 'unverified'] as const).filter((s) =>
+  GRADE6_TOPICS.some((topic) => topic.textbook === s),
+)
 
 function TopicCard({ topic }: { topic: Grade6Topic }) {
   const { t } = useTranslation()
@@ -34,6 +37,10 @@ function TopicCard({ topic }: { topic: Grade6Topic }) {
           )}
         </h4>
         {ready ? <CompletedBadge experimentId={experiment!.id} className="shrink-0 text-ok" /> : <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {topic.lesson !== undefined && <span className="text-xs font-medium text-muted">{t('g6.lessonNo', { n: topic.lesson })}</span>}
+        {topic.textbook !== 'textbookTopic' && <TextbookBadge status={topic.textbook} className="relative z-10" />}
       </div>
       {ready ? (
         <>
@@ -69,7 +76,7 @@ function TopicCard({ topic }: { topic: Grade6Topic }) {
 /**
  * The Grade 6 tab of the Physics page: every Grade 6 topic grouped into the sections A–G, with
  * the built experiments as links and the rest marked as coming later. Every topic shows its
- * textbook status; nothing is presented as an official laboratory work until checked.
+ * topic number in the textbook, and the textbook's laboratory works are marked as such.
  */
 export function Grade6Catalog() {
   const { t } = useTranslation()
@@ -82,11 +89,11 @@ export function Grade6Catalog() {
         <p className="mt-3 text-sm font-medium text-physics-ink">{t('g6.catalog.ready', { count: ready })}</p>
       </div>
 
-      <div role="note" className="mt-6 flex gap-3 rounded-2xl border border-warn/30 bg-warn-soft px-5 py-4 text-sm leading-relaxed text-warn">
-        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <div role="note" className="mt-6 flex gap-3 rounded-2xl border border-line bg-surface-2 px-5 py-4 text-sm leading-relaxed text-ink">
+        <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-physics-ink" aria-hidden />
         <div>
           <p className="font-semibold">{t('g6.catalog.noticeTitle')}</p>
-          <p className="mt-1">{t('g6.catalog.notice')}</p>
+          <p className="mt-1 text-muted">{t('g6.catalog.notice')}</p>
         </div>
       </div>
 

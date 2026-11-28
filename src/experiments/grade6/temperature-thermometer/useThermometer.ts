@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { divisionValue, outOfRange, reading, ThermometerRun, thermometerById, type ThermometerType } from '../../../engines/grade6/thermometer'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { divisionValue, mixTemperature, outOfRange, reading, ROOM, ThermometerRun, thermometerById, type MixStage, type ThermometerType } from '../../../engines/grade6/thermometer'
 import { useAnimationFrame, useReducedMotion, useTicker } from '../../../lib/hooks'
 
 export const SPEEDS = [1, 2, 5, 10]
@@ -10,6 +10,15 @@ export const PRESETS = [
   { id: 'warm', t: 40 },
   { id: 'hot', t: 70 },
 ] as const
+
+/** Heating and cooling of one beaker, or the textbook lab work: air, cold, hot, mixed. */
+export type ThermoTask = 'heating' | 'mixing'
+
+export interface MixRecord {
+  t1: number
+  t2: number
+  t3: number
+}
 
 const SAMPLE = 0.5
 const MAX_LOG = 4000
@@ -23,6 +32,13 @@ export function useThermometer() {
   const [running, setRunning] = useState(!reduced)
   const [speed, setSpeed] = useState(2)
   const th = thermometerById(thId)
+  const [task, setTaskState] = useState<ThermoTask>('heating')
+  const [cold, setColdState] = useState(18)
+  const [hot, setHotState] = useState(70)
+  const [stage, setStageState] = useState<MixStage>('air')
+  /** Readings the student has taken in this run of the lab work. */
+  const [taken, setTaken] = useState<Partial<Record<MixStage, number>>>({})
+  const [mixRecords, setMixRecords] = useState<MixRecord[]>([])
 
   const run = useRef<ThermometerRun>(null as unknown as ThermometerRun)
   if (!run.current) run.current = new ThermometerRun(waterStart, th)
@@ -70,7 +86,59 @@ export function useThermometer() {
     setInWaterState(on)
   }, [])
 
+  /** Put the thermometer where the current step of the lab work needs it. */
+  const goStage = (st: MixStage, coldT: number, hotT: number) => {
+    const r = run.current
+    r.heaterOn = false
+    setHeaterState(false)
+    if (st === 'air') {
+      r.inWater = false
+      r.water = ROOM
+      r.theta = ROOM + 3 // the thermometer was in a warm hand / cupboard
+    } else if (st === 'cold') {
+      r.inWater = true
+      r.water = coldT
+    } else if (st === 'hot') {
+      r.inWater = true
+      r.water = hotT
+    } else {
+      r.inWater = true
+      r.water = mixTemperature(coldT, hotT)
+    }
+    setInWaterState(r.inWater)
+    setStageState(st)
+    if (st === 'air') setTaken({})
+  }
+
+  const setTask = (tk: ThermoTask) => {
+    setTaskState(tk)
+    if (tk === 'mixing') goStage('air', cold, hot)
+    else {
+      restart(waterStart, th)
+      run.current.inWater = true
+      setInWaterState(true)
+    }
+    setRunning(true)
+  }
+  const setStage = (st: MixStage) => goStage(st, cold, hot)
+  const setCold = (v: number) => {
+    setColdState(v)
+    if (stage === 'cold' || stage === 'mixed') goStage(stage, v, hot)
+  }
+  const setHot = (v: number) => {
+    setHotState(v)
+    if (stage === 'hot' || stage === 'mixed') goStage(stage, cold, v)
+  }
+
   const r = run.current
+  const mixSettled = task === 'mixing' && r.settled
+  const shownNow = reading(r.theta, th)
+  // Write each settled reading into the lab table (t₀ air, t₁, t₂, t₃).
+  useEffect(() => {
+    if (!mixSettled) return
+    setTaken((prev) => (prev[stage] === shownNow ? prev : { ...prev, [stage]: shownNow }))
+  }, [mixSettled, stage, shownNow])
+
   const lastT = log.current[log.current.length - 1].t
   const series = useMemo(
     () => {
@@ -112,6 +180,24 @@ export function useThermometer() {
     settled: r.settled,
     over: outOfRange(r.inWater ? r.water : r.theta, th),
     series,
+    task,
+    setTask,
+    cold,
+    setCold,
+    hot,
+    setHot,
+    stage,
+    setStage,
+    taken,
+    mixPredicted: mixTemperature(cold, hot),
+    mixRecords,
+    recordMix: () => {
+      const t1 = taken.cold
+      const t2 = taken.hot
+      const t3 = taken.mixed
+      if (t1 === undefined || t2 === undefined || t3 === undefined) return
+      setMixRecords((rs) => [...rs.filter((x) => x.t2 !== t2 || x.t1 !== t1), { t1, t2, t3 }].sort((a, b) => a.t2 - b.t2))
+    },
   }
 }
 

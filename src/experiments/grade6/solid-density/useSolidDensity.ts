@@ -1,27 +1,50 @@
 import { useCallback, useRef, useState } from 'react'
-import { closestMaterial, cylinderLevel, g6SolidById, measuredDensity, scaleReading, type G6SolidId } from '../../../engines/grade6/solidDensity'
+import {
+  blockVolume,
+  closestMaterial,
+  cylinderLevel,
+  densityOf,
+  g6SolidById,
+  measuredDensity,
+  rulerReadings,
+  scaleReading,
+  weightsFor,
+  type BodyKind,
+  type G6Material,
+  type G6SolidId,
+} from '../../../engines/grade6/solidDensity'
 import { useAnimationFrame, useReducedMotion } from '../../../lib/hooks'
 
 export const SPEEDS = [0.5, 1, 2]
 /** Seconds the body takes to go fully under water at 1×. */
 const LOWER_TIME = 4
 
-export type DensityStep = 'weigh' | 'immerse'
+/** Block: measure with the ruler, then weigh. Odd shape: weigh, then lower into the water. */
+export type DensityStep = 'measure' | 'weigh' | 'immerse'
+
+export const STEPS: Record<BodyKind, DensityStep[]> = {
+  block: ['measure', 'weigh'],
+  irregular: ['weigh', 'immerse'],
+}
 
 export interface DensityRecord {
-  material: G6SolidId
+  body: G6SolidId
+  mass: number
+  volume: number
   rho: number
+  material: G6Material
 }
 
 /**
- * Step 1: weigh the body on the electronic scale. Step 2: lower it on a thread into the
- * measuring cylinder and read how far the water rises. ρ = m / (V₂ − V₁).
+ * The textbook's laboratory work (17-mavzu). Part 1, a rectangular block: measure l₁, l₂, l₃
+ * with a ruler, then find the mass on the beam balance. Part 2, a body with an odd shape:
+ * weigh it, then lower it on a thread into the measuring cylinder. ρ = m / V.
  */
 export function useSolidDensity() {
   const reduced = useReducedMotion()
-  const [material, setMaterialState] = useState<G6SolidId>('aluminium')
+  const [bodyId, setBodyState] = useState<G6SolidId>('woodBlock')
   const [v1, setV1State] = useState(50)
-  const [step, setStep] = useState<DensityStep>('weigh')
+  const [step, setStepState] = useState<DensityStep>('measure')
   const [lowered, setLoweredRaw] = useState(0)
   const loweredRef = useRef(0)
   const setLoweredState = useCallback((v: number) => {
@@ -32,23 +55,41 @@ export function useSolidDensity() {
   const [speed, setSpeed] = useState(1)
   const [records, setRecords] = useState<DensityRecord[]>([])
 
-  const solid = g6SolidById(material)
-  const mass = scaleReading(solid)
-  const v2 = step === 'immerse' ? cylinderLevel(v1, solid, lowered) : v1
-  const rho = step === 'immerse' && lowered >= 1 ? measuredDensity(mass, v1, v2) : null
+  const body = g6SolidById(bodyId)
+  const kind = body.kind
+  const mass = scaleReading(body)
+  const weights = weightsFor(mass)
+  const dims = rulerReadings(body)
+  const v2 = kind === 'irregular' && step === 'immerse' ? cylinderLevel(v1, body, lowered) : v1
 
-  useAnimationFrame((dt) => {
-    const next = Math.min(1, loweredRef.current + (dt * speed) / LOWER_TIME)
-    setLoweredState(next)
-    if (next >= 1) setRunning(false)
-  }, running && step === 'immerse')
+  let volume: number | null = null
+  let rho: number | null = null
+  if (kind === 'block' && dims) {
+    volume = blockVolume(dims)
+    if (step === 'weigh') rho = densityOf(mass, volume)
+  } else if (step === 'immerse' && lowered >= 1) {
+    volume = v2 - v1
+    rho = measuredDensity(mass, v1, v2)
+  }
 
-  const setMaterial = useCallback((m: G6SolidId) => {
-    setMaterialState(m)
-    setStep('weigh')
-    setLoweredState(0)
-    setRunning(false)
-  }, [setLoweredState])
+  useAnimationFrame(
+    (dt) => {
+      const next = Math.min(1, loweredRef.current + (dt * speed) / LOWER_TIME)
+      setLoweredState(next)
+      if (next >= 1) setRunning(false)
+    },
+    running && step === 'immerse',
+  )
+
+  const setBody = useCallback(
+    (id: G6SolidId) => {
+      setBodyState(id)
+      setStepState(STEPS[g6SolidById(id).kind][0])
+      setLoweredState(0)
+      setRunning(false)
+    },
+    [setLoweredState],
+  )
 
   const setV1 = useCallback(
     (v: number) => {
@@ -58,50 +99,69 @@ export function useSolidDensity() {
     [setLoweredState],
   )
 
-  const setLowered = useCallback(
-    (v: number) => {
-      setStep('immerse')
-      setLoweredState(Math.min(1, Math.max(0, v)))
-    },
-    [setLoweredState],
-  )
+  const setStep = (s: DensityStep) => {
+    if (!STEPS[kind].includes(s)) return
+    setStepState(s)
+    if (s !== 'immerse') setLoweredState(0)
+    setRunning(false)
+  }
+
+  const setLowered = (v: number) => {
+    if (kind !== 'irregular') return
+    setStepState('immerse')
+    setLoweredState(Math.min(1, Math.max(0, v)))
+  }
 
   const togglePlay = () => {
     if (running) return setRunning(false)
-    if (step === 'weigh') setStep('immerse')
+    if (kind === 'block') {
+      // Play moves the block from the ruler to the balance.
+      setStepState('weigh')
+      return
+    }
+    if (step === 'weigh') setStepState('immerse')
     if (lowered >= 1) setLoweredState(0)
     setRunning(true)
   }
 
   const record = () => {
-    if (rho === null) return
-    setRecords((r) => [...r.filter((x) => x.material !== material), { material, rho }])
+    if (rho === null || volume === null) return
+    setRecords((r) => [
+      ...r.filter((x) => x.body !== bodyId),
+      {
+        body: bodyId,
+        mass,
+        volume: volume!,
+        rho: rho!,
+        material: closestMaterial(rho!),
+      },
+    ])
   }
 
   return {
-    material,
-    setMaterial,
-    solid,
+    bodyId,
+    setBody,
+    body,
+    kind,
+    steps: STEPS[kind],
     mass,
+    weights,
+    dims,
     v1,
     setV1,
     v2,
-    volume: v2 - v1,
+    volume,
     rho,
     guess: rho !== null ? closestMaterial(rho) : null,
     step,
-    setStep: (s: DensityStep) => {
-      setStep(s)
-      if (s === 'weigh') setLoweredState(0)
-      setRunning(false)
-    },
+    setStep,
     lowered,
     setLowered,
     running,
     togglePlay,
     reset: () => {
       setRunning(false)
-      setStep('weigh')
+      setStepState(STEPS[kind][0])
       setLoweredState(0)
     },
     speed,

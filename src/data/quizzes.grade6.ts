@@ -1,7 +1,13 @@
 import type { QuizQuestionSource } from './quizzes'
+import { GRADE6_MECHANICS_QUIZZES } from './quizzes.grade6mechanics'
+import { GRADE6_CDE_QUIZZES } from './quizzes.grade6cde'
+import { GRADE6_FG_QUIZZES } from './quizzes.grade6fg'
 
 /** Knowledge checks for the Grade 6 experiments: short, everyday questions for 11–12 year olds. */
 export const GRADE6_QUIZZES: Record<string, QuizQuestionSource[]> = {
+  ...GRADE6_MECHANICS_QUIZZES,
+  ...GRADE6_CDE_QUIZZES,
+  ...GRADE6_FG_QUIZZES,
   'diffusion-liquids': [
     {
       id: 'what',
@@ -471,6 +477,360 @@ export const GRADE6_QUIZZES: Record<string, QuizQuestionSource[]> = {
         en: 'The image is 2 m behind the mirror, so it is 2 + 2 = 4 m from you.',
         uz: 'Tasvir koʻzgu ortida 2 m da, demak sizdan 2 + 2 = 4 m uzoqlikda.',
         ru: 'Изображение находится в 2 м за зеркалом, значит, в 2 + 2 = 4 м от вас.',
+      },
+    },
+  ],
+  'prism-spectrum': [
+    {
+      id: 'order',
+      question: {
+        en: 'White light passes through a glass prism. Which colour is bent the most?',
+        uz: 'Oq yorugʻlik shisha prizmadan oʻtdi. Qaysi rang eng koʻp ogʻadi?',
+        ru: 'Белый свет проходит через стеклянную призму. Какой цвет отклоняется сильнее всего?',
+      },
+      options: {
+        en: ['Red', 'Yellow', 'Green', 'Violet'],
+        uz: ['Qizil', 'Sariq', 'Yashil', 'Binafsha'],
+        ru: ['Красный', 'Жёлтый', 'Зелёный', 'Фиолетовый'],
+      },
+      correctIndex: 3,
+      explanation: {
+        en: 'Violet is bent the most and red the least, so the colours come out in the order red, orange, yellow, green, light blue, blue, violet.',
+        uz: 'Binafsha eng koʻp, qizil eng kam ogʻadi, shuning uchun ranglar qizil, zargʻaldoq, sariq, yashil, havorang, koʻk, binafsha tartibida chiqadi.',
+        ru: 'Фиолетовый отклоняется сильнее всего, красный — слабее всего, поэтому цвета идут по порядку: красный, оранжевый, жёлтый, зелёный, голубой, синий, фиолетовый.',
+      },
+    },
+    {
+      id: 'white',
+      question: {
+        en: 'What did Newton show with his prism?',
+        uz: 'Nyuton prizma bilan nimani koʻrsatdi?',
+        ru: 'Что Ньютон показал с помощью призмы?',
+      },
+      options: {
+        en: ['The prism paints the light', 'White light is a mixture of colours', 'Light travels in curves', 'Glass makes light faster'],
+        uz: ['Prizma yorugʻlikni boʻyaydi', 'Oq yorugʻlik ranglar aralashmasidir', 'Yorugʻlik egri chiziq boʻylab tarqaladi', 'Shisha yorugʻlikni tezlashtiradi'],
+        ru: ['Призма окрашивает свет', 'Белый свет — смесь цветов', 'Свет идёт по кривой', 'Стекло ускоряет свет'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'The colours are already in white light: a second prism turned the other way puts them back together into white light.',
+        uz: 'Ranglar oq yorugʻlikning oʻzida bor: teskari qoʻyilgan ikkinchi prizma ularni yana oq yorugʻlikka qoʻshadi.',
+        ru: 'Цвета уже есть в белом свете: вторая призма, повёрнутая наоборот, снова собирает их в белый свет.',
+      },
+    },
+    {
+      id: 'width',
+      question: {
+        en: 'How can you make the spectrum on the screen wider?',
+        uz: 'Ekrandagi spektrni qanday qilib kengroq qilish mumkin?',
+        ru: 'Как сделать спектр на экране шире?',
+      },
+      options: {
+        en: ['Move the screen closer', 'Use a prism with a wider base', 'Use only red light', 'Turn the lamp off'],
+        uz: ['Ekranni yaqinlashtirish', 'Asosi kengroq prizmadan foydalanish', 'Faqat qizil yorugʻlik yuborish', 'Chiroqni oʻchirish'],
+        ru: ['Придвинуть экран ближе', 'Взять призму с более широким основанием', 'Пустить только красный свет', 'Выключить лампу'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'A prism with a wider base (bigger apex angle) bends the colours more and spreads them further apart. A farther screen also helps.',
+        uz: 'Asosi kengroq (uchidagi burchagi kattaroq) prizma ranglarni koʻproq ogʻdiradi va bir-biridan uzoqroqqa yoyadi. Ekranni uzoqlashtirish ham yordam beradi.',
+        ru: 'Призма с более широким основанием (большим преломляющим углом) сильнее отклоняет цвета и разводит их дальше друг от друга. Помогает и более далёкий экран.',
+      },
+    },
+  ],
+  'molecule-size': [
+    {
+      id: 'layer',
+      question: {
+        en: 'Why does a drop of oil spread on water into a thin round patch?',
+        uz: 'Nima uchun yogʻ tomchisi suv sirtida yupqa dumaloq dogʻ boʻlib yoyiladi?',
+        ru: 'Почему капля масла растекается по воде тонким круглым пятном?',
+      },
+      options: {
+        en: ['It sinks to the bottom', 'It spreads until only one layer of molecules is left', 'It dissolves completely', 'It evaporates at once'],
+        uz: ['U tubiga choʻkadi', 'U faqat bir qavat molekula qolguncha yoyiladi', 'U butunlay eriydi', 'U darhol bugʻlanadi'],
+        ru: ['Она тонет', 'Она растекается, пока не останется один слой молекул', 'Она полностью растворяется', 'Она сразу испаряется'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'The patch stops growing when it is one molecule thick, so its thickness is the size of a molecule.',
+        uz: 'Dogʻ bir molekula qalinligida boʻlganda oʻsishdan toʻxtaydi, shuning uchun uning qalinligi molekula oʻlchamiga teng.',
+        ru: 'Пятно перестаёт расти, когда его толщина равна одной молекуле, поэтому толщина и есть размер молекулы.',
+      },
+    },
+    {
+      id: 'formula',
+      question: {
+        en: 'How do you find the thickness d of the oil layer?',
+        uz: 'Yogʻ qatlamining qalinligi d qanday topiladi?',
+        ru: 'Как найти толщину d слоя масла?',
+      },
+      options: {
+        en: ['d = V · S', 'd = V / S', 'd = S / V', 'd = V + S'],
+        uz: ['d = V · S', 'd = V / S', 'd = S / V', 'd = V + S'],
+        ru: ['d = V · S', 'd = V / S', 'd = S / V', 'd = V + S'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'The volume of oil is spread over the area S, so its thickness is d = V / S.',
+        uz: 'Yogʻ hajmi S yuzaga yoyilgan, shuning uchun qalinligi d = V / S.',
+        ru: 'Объём масла распределён по площади S, поэтому толщина d = V / S.',
+      },
+    },
+    {
+      id: 'small',
+      question: {
+        en: 'About how big is a molecule?',
+        uz: 'Molekula taxminan qancha kattalikda?',
+        ru: 'Примерно какого размера молекула?',
+      },
+      options: {
+        en: ['About 1 mm', 'About 0.01 mm', 'About a millionth of a millimetre', 'As big as a grain of sand'],
+        uz: ['Taxminan 1 mm', 'Taxminan 0,01 mm', 'Taxminan millimetrning milliondan biri', 'Qum donasidek'],
+        ru: ['Около 1 мм', 'Около 0,01 мм', 'Около миллионной доли миллиметра', 'Как песчинка'],
+      },
+      correctIndex: 2,
+      explanation: {
+        en: 'Molecules are so small that even the best optical microscope cannot show them.',
+        uz: 'Molekulalar shunchalik kichikki, eng yaxshi optik mikroskop ham ularni koʻrsata olmaydi.',
+        ru: 'Молекулы так малы, что их не видно даже в лучший оптический микроскоп.',
+      },
+    },
+  ],
+  'molecular-motion': [
+    {
+      id: 'ring',
+      question: {
+        en: 'A heated metal ball no longer passes through the ring. Why?',
+        uz: 'Qizdirilgan metall shar halqadan oʻtmay qoldi. Nima uchun?',
+        ru: 'Нагретый металлический шар больше не проходит через кольцо. Почему?',
+      },
+      options: {
+        en: ['It became heavier', 'Its particles move faster and it grew a little', 'The ring got hotter', 'The air pushes it back'],
+        uz: ['U ogʻirlashdi', 'Uning zarralari tezroq harakatlanadi va u biroz kattalashdi', 'Halqa qizib ketdi', 'Havo uni orqaga itaradi'],
+        ru: ['Он стал тяжелее', 'Его частицы движутся быстрее, и он немного увеличился', 'Кольцо нагрелось', 'Воздух его выталкивает'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'Heating makes the particles move faster and push a little further apart, so the ball expands.',
+        uz: 'Qizdirilganda zarralar tezroq harakatlanib, bir-biridan biroz uzoqlashadi, shuning uchun shar kengayadi.',
+        ru: 'При нагревании частицы движутся быстрее и немного раздвигаются, поэтому шар расширяется.',
+      },
+    },
+    {
+      id: 'cool',
+      question: {
+        en: 'What happens when the hot ball is cooled in water?',
+        uz: 'Issiq shar suvda sovitilsa nima boʻladi?',
+        ru: 'Что будет, если горячий шар охладить в воде?',
+      },
+      options: {
+        en: ['It stays big', 'It shrinks and passes through the ring again', 'It melts', 'It becomes lighter'],
+        uz: ['U katta boʻlib qoladi', 'U kichrayadi va yana halqadan oʻtadi', 'U eriydi', 'U yengillashadi'],
+        ru: ['Он остаётся большим', 'Он уменьшается и снова проходит через кольцо', 'Он плавится', 'Он становится легче'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'When it cools, the particles move more slowly and come back closer together.',
+        uz: 'Soviganda zarralar sekinroq harakatlanadi va yana bir-biriga yaqinlashadi.',
+        ru: 'При остывании частицы движутся медленнее и снова сближаются.',
+      },
+    },
+    {
+      id: 'attract',
+      question: {
+        en: 'Why does a solid not fall apart into separate molecules?',
+        uz: 'Nima uchun qattiq jism alohida molekulalarga ajralib ketmaydi?',
+        ru: 'Почему твёрдое тело не рассыпается на отдельные молекулы?',
+      },
+      options: {
+        en: ['Molecules attract each other', 'The air holds it together', 'Molecules do not move', 'It is too heavy'],
+        uz: ['Molekulalar bir-birini tortadi', 'Havo uni ushlab turadi', 'Molekulalar harakatlanmaydi', 'U juda ogʻir'],
+        ru: ['Молекулы притягиваются друг к другу', 'Его держит воздух', 'Молекулы не движутся', 'Оно слишком тяжёлое'],
+      },
+      correctIndex: 0,
+      explanation: {
+        en: 'There are forces of attraction between molecules; they act only when molecules are very close.',
+        uz: 'Molekulalar orasida tortishish kuchlari bor; ular faqat molekulalar juda yaqin boʻlganda taʼsir qiladi.',
+        ru: 'Между молекулами есть силы притяжения; они действуют только на очень малых расстояниях.',
+      },
+    },
+  ],
+  'brownian-motion': [
+    {
+      id: 'cause',
+      question: {
+        en: 'Why do the tiny grains in water keep jiggling?',
+        uz: 'Nima uchun suvdagi mayda zarrachalar toʻxtovsiz tebranib turadi?',
+        ru: 'Почему крошечные частицы в воде всё время дёргаются?',
+      },
+      options: {
+        en: ['They are alive', 'Water molecules keep hitting them from all sides', 'The microscope shakes', 'Light pushes them'],
+        uz: ['Ular tirik', 'Suv molekulalari ularga har tomondan urilib turadi', 'Mikroskop silkinadi', 'Yorugʻlik ularni itaradi'],
+        ru: ['Они живые', 'Молекулы воды всё время ударяют их со всех сторон', 'Микроскоп трясётся', 'Их толкает свет'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'The pushes from the invisible molecules do not cancel exactly, so the grain moves in a random zig-zag.',
+        uz: 'Koʻrinmas molekulalarning turtkilari bir-birini toʻla yoʻqqa chiqarmaydi, shuning uchun zarracha tartibsiz harakatlanadi.',
+        ru: 'Толчки невидимых молекул не уравновешиваются полностью, поэтому частица движется беспорядочно.',
+      },
+    },
+    {
+      id: 'warm',
+      question: {
+        en: 'What happens to Brownian motion in warmer water?',
+        uz: 'Iliqroq suvda Broun harakati qanday oʻzgaradi?',
+        ru: 'Что происходит с броуновским движением в более тёплой воде?',
+      },
+      options: {
+        en: ['It stops', 'It becomes livelier', 'It stays the same', 'The grains sink'],
+        uz: ['Toʻxtaydi', 'Jadallashadi', 'Oʻzgarmaydi', 'Zarrachalar choʻkadi'],
+        ru: ['Прекращается', 'Становится оживлённее', 'Не меняется', 'Частицы тонут'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'Warmer water molecules move faster and push harder.',
+        uz: 'Iliqroq suvning molekulalari tezroq harakatlanadi va kuchliroq turtadi.',
+        ru: 'В тёплой воде молекулы движутся быстрее и толкают сильнее.',
+      },
+    },
+    {
+      id: 'size',
+      question: {
+        en: 'Which grains move more: big or small ones?',
+        uz: 'Qaysi zarrachalar koʻproq harakatlanadi: katta yoki kichiklari?',
+        ru: 'Какие частицы движутся больше: крупные или мелкие?',
+      },
+      options: {
+        en: ['Big ones', 'Small ones', 'They move the same', 'Only medium ones'],
+        uz: ['Kattalari', 'Kichiklari', 'Bir xil', 'Faqat oʻrtachalari'],
+        ru: ['Крупные', 'Мелкие', 'Одинаково', 'Только средние'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'A small grain is easier to push, so the random hits move it more.',
+        uz: 'Kichik zarrachani turtish osonroq, shuning uchun tasodifiy zarbalar uni koʻproq siljitadi.',
+        ru: 'Мелкую частицу легче сдвинуть, поэтому случайные удары перемещают её сильнее.',
+      },
+    },
+  ],
+  'diffusion-media': [
+    {
+      id: 'order',
+      question: {
+        en: 'Where is diffusion fastest?',
+        uz: 'Diffuziya qayerda eng tez boradi?',
+        ru: 'Где диффузия идёт быстрее всего?',
+      },
+      options: {
+        en: ['In solids', 'In liquids', 'In gases', 'It is the same everywhere'],
+        uz: ['Qattiq jismlarda', 'Suyuqliklarda', 'Gazlarda', 'Hamma joyda bir xil'],
+        ru: ['В твёрдых телах', 'В жидкостях', 'В газах', 'Везде одинаково'],
+      },
+      correctIndex: 2,
+      explanation: {
+        en: 'Gas molecules are far apart and fast; in liquids they are close; in solids they only vibrate in place.',
+        uz: 'Gaz molekulalari bir-biridan uzoq va tez; suyuqliklarda ular yaqin; qattiq jismlarda faqat joyida tebranadi.',
+        ru: 'Молекулы газа далеко друг от друга и быстрые; в жидкости они близко; в твёрдом теле лишь колеблются на месте.',
+      },
+    },
+    {
+      id: 'gold',
+      question: {
+        en: 'Plates of lead and gold were pressed together. How far had they grown into each other after 4–5 years?',
+        uz: 'Qoʻrgʻoshin va oltin plastinalar bir-biriga bostirib qoʻyildi. 4–5 yildan keyin ular bir-biriga qanchaga kirishgan?',
+        ru: 'Пластины свинца и золота прижали друг к другу. Насколько они проникли друг в друга через 4–5 лет?',
+      },
+      options: {
+        en: ['Not at all', 'About 1 mm', 'About 1 m', 'They mixed completely'],
+        uz: ['Umuman kirishmagan', 'Taxminan 1 mm', 'Taxminan 1 m', 'Butunlay aralashgan'],
+        ru: ['Совсем нет', 'Примерно на 1 мм', 'Примерно на 1 м', 'Полностью смешались'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'Diffusion in solids is very slow, but it does happen.',
+        uz: 'Qattiq jismlarda diffuziya juda sekin, lekin u boradi.',
+        ru: 'Диффузия в твёрдых телах очень медленная, но она идёт.',
+      },
+    },
+    {
+      id: 'heat',
+      question: {
+        en: 'How does diffusion change when it gets warmer?',
+        uz: 'Isiganda diffuziya qanday oʻzgaradi?',
+        ru: 'Как меняется диффузия при нагревании?',
+      },
+      options: {
+        en: ['It slows down', 'It speeds up', 'It stops', 'It does not change'],
+        uz: ['Sekinlashadi', 'Tezlashadi', 'Toʻxtaydi', 'Oʻzgarmaydi'],
+        ru: ['Замедляется', 'Ускоряется', 'Прекращается', 'Не меняется'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'Particles move faster when it is warmer, so they mix faster.',
+        uz: 'Issiqroqda zarralar tezroq harakatlanadi, shuning uchun tezroq aralashadi.',
+        ru: 'В тепле частицы движутся быстрее, поэтому смешиваются быстрее.',
+      },
+    },
+  ],
+  'states-of-matter': [
+    {
+      id: 'gas',
+      question: {
+        en: 'Which has neither its own shape nor its own volume?',
+        uz: 'Qaysi birining na oʻz shakli, na oʻz hajmi bor?',
+        ru: 'У чего нет ни своей формы, ни своего объёма?',
+      },
+      options: {
+        en: ['A solid', 'A liquid', 'A gas', 'Ice'],
+        uz: ['Qattiq jism', 'Suyuqlik', 'Gaz', 'Muz'],
+        ru: ['Твёрдое тело', 'Жидкость', 'Газ', 'Лёд'],
+      },
+      correctIndex: 2,
+      explanation: {
+        en: 'A gas fills the whole vessel it is put into.',
+        uz: 'Gaz oʻzi solingan idishni toʻla egallaydi.',
+        ru: 'Газ заполняет весь сосуд, в который его поместили.',
+      },
+    },
+    {
+      id: 'squeeze',
+      question: {
+        en: 'A closed syringe is full of water. You press the piston hard. What happens?',
+        uz: 'Berk shprits suvga toʻla. Porshenni qattiq bosasiz. Nima boʻladi?',
+        ru: 'Закрытый шприц полон воды. Вы сильно давите на поршень. Что произойдёт?',
+      },
+      options: {
+        en: ['The water squeezes to half', 'The water hardly squeezes at all', 'The water turns into ice', 'The water disappears'],
+        uz: ['Suv yarmigacha siqiladi', 'Suv deyarli siqilmaydi', 'Suv muzga aylanadi', 'Suv yoʻqoladi'],
+        ru: ['Вода сожмётся вдвое', 'Вода почти не сожмётся', 'Вода превратится в лёд', 'Вода исчезнет'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'In a liquid the molecules are already close together, so it is very hard to squeeze.',
+        uz: 'Suyuqlikda molekulalar allaqachon bir-biriga yaqin, shuning uchun uni siqish juda qiyin.',
+        ru: 'В жидкости молекулы уже близко друг к другу, поэтому её очень трудно сжать.',
+      },
+    },
+    {
+      id: 'same',
+      question: {
+        en: 'What is the difference between ice, water and steam?',
+        uz: 'Muz, suv va bugʻ nimasi bilan farq qiladi?',
+        ru: 'Чем отличаются лёд, вода и пар?',
+      },
+      options: {
+        en: ['They are made of different molecules', 'The same molecules are arranged and move differently', 'Steam has no molecules', 'Ice molecules are bigger'],
+        uz: ['Ular har xil molekulalardan tashkil topgan', 'Bir xil molekulalar har xil joylashgan va harakatlanadi', 'Bugʻda molekula yoʻq', 'Muz molekulalari kattaroq'],
+        ru: ['Они из разных молекул', 'Одни и те же молекулы по-разному расположены и движутся', 'В паре нет молекул', 'Молекулы льда крупнее'],
+      },
+      correctIndex: 1,
+      explanation: {
+        en: 'Ice, water and steam are all H₂O; only the arrangement and motion of the molecules differ.',
+        uz: 'Muz, suv va bugʻ – hammasi H₂O; faqat molekulalarning joylashishi va harakati farq qiladi.',
+        ru: 'Лёд, вода и пар — это всё H₂O; различаются только расположение и движение молекул.',
       },
     },
   ],

@@ -35,7 +35,7 @@ export function WeightPiece({ grams }: { grams: number }) {
 }
 
 /** Spots on a pan (radius ~0.2) for up to 13 pieces: the middle first, then two rings. */
-const SPOTS: [number, number][] = [
+export const SPOTS: [number, number][] = [
   [0, 0],
   ...Array.from({ length: 5 }, (_, i) => [0.1 * Math.cos((i / 5) * Math.PI * 2), 0.1 * Math.sin((i / 5) * Math.PI * 2)] as [number, number]),
   ...Array.from({ length: 7 }, (_, i) => [0.17 * Math.cos((i / 7) * Math.PI * 2 + 0.3), 0.17 * Math.sin((i / 7) * Math.PI * 2 + 0.3)] as [number, number]),
