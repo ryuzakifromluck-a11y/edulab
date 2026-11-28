@@ -3,9 +3,12 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import HomePage from './pages/HomePage'
 import RouteErrorPage from './pages/RouteErrorPage'
+import { SUBJECTS } from './data/experiments'
+import { GRADES, gradePath } from './data/grades'
 
 const SubjectPage = lazy(() => import('./pages/SubjectPage'))
 const ExperimentRoute = lazy(() => import('./pages/ExperimentRoute'))
+const Grade7LessonPage = lazy(() => import('./pages/Grade7LessonPage'))
 const EquipmentPage = lazy(() => import('./pages/EquipmentPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const ImpactPage = lazy(() => import('./pages/ImpactPage'))
@@ -24,7 +27,8 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/physics', element: <SubjectPage subject="physics" /> },
-      { path: '/physics/grade-6', element: <SubjectPage subject="physics" tab="grade6" /> },
+      ...SUBJECTS.flatMap((subject) => GRADES.map((grade) => ({ path: gradePath(subject, grade), element: <SubjectPage subject={subject} tab="grade" grade={grade} /> }))),
+      { path: '/chemistry/grade-7/:lesson', element: <Grade7LessonPage /> },
       { path: '/physics/lab', element: <SubjectPage subject="physics" tab="lab" /> },
       { path: '/physics/:id', element: <ExperimentRoute subject="physics" /> },
       { path: '/chemistry', element: <SubjectPage subject="chemistry" /> },

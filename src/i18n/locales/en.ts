@@ -333,7 +333,7 @@ const en = {
     },
   },
   subject: {
-    tabs: { label: '{{subject}} sections', experiments: 'Experiments', grade6: 'Grade 6', lab: 'Virtual Laboratory' },
+    tabs: { label: '{{subject}} sections', experiments: 'Experiments', grade: 'Grade', lab: 'Virtual Laboratory' },
     physics: {
       title: 'Physics Laboratory',
       intro: 'Explore motion, forces, electricity, waves, light and heat. Each Physics experiment is driven by the governing equations, so what you see is what the laws of physics predict.',
@@ -4123,6 +4123,7 @@ const en = {
     reload: 'Reload page',
     home: 'Back to home',
   },
+  grades: { count: 'Experiments: {{total}}', choose: 'Choose a grade', name: 'Grade {{n}}', title: 'Grade {{n}} {{subject}}', back: 'All experiments', soon: 'Coming soon', soonText: 'The experiments for Grade {{n}} are not ready yet. They will be added here, following the textbook.', openSix: 'Open Grade 6' },
   g6: g6En.g6,
 }
 

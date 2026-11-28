@@ -4,6 +4,10 @@
  * so the tags a crawler sees in the static HTML match what the app sets.
  */
 import { EXPERIMENTS, SUBJECTS, experimentPath, findExperiment, type Experiment } from '../data/experiments.ts'
+import { gradeFromSegment } from '../data/grades.ts'
+import { LESSON_TITLES } from '../data/grade7Chemistry/titles.ts'
+import { tri } from '../data/grade7Chemistry/types.ts'
+import { UI as GRADE7_UI } from '../data/grade7Chemistry/ui.ts'
 // Written by `npm run og:images`: a content hash for every card in public/og/.
 import ogManifest from './og-manifest.json' with { type: 'json' }
 
@@ -212,16 +216,30 @@ export function resolvePageMeta(pathname: string, t: Translate, origin: string, 
       noindex: true,
     }
   }
-  if (subject === 'physics' && second === 'grade-6' && !rest.length) {
+  // Grade 7 chemistry: titled, but kept out of search until a teacher has reviewed the lessons.
+  const lesson = subject === 'chemistry' && second === 'grade-7' && rest.length === 1 && Object.hasOwn(LESSON_TITLES, rest[0]) ? LESSON_TITLES[rest[0]] : undefined
+  if (lesson || (subject === 'chemistry' && second === 'grade-7' && !rest.length)) {
+    const title = tri(lesson ? lesson.title : GRADE7_UI.catalogTitle, lang)
+    const description = tri(lesson ? lesson.summary : GRADE7_UI.catalogIntro, lang)
+    return { ...page(title, description), image: ogImagePath('chemistry'), imageAlt: title, noindex: true }
+  }
+  const gradeSubject = SUBJECTS.find((s) => s === subject)
+  const grade = gradeSubject && !rest.length ? gradeFromSegment(second) : undefined
+  if (gradeSubject && grade && !(gradeSubject === 'physics' && grade === 6)) {
+    // Nothing to find there yet: titled, but kept out of search.
+    const title = t('grades.title').replace('{{n}}', String(grade)).replace('{{subject}}', t(`nav.${gradeSubject}`))
+    return { ...page(title, t(`home.subjects.${gradeSubject}.description`)), image: ogImagePath(gradeSubject), imageAlt: t(`subject.${gradeSubject}.title`), noindex: true }
+  }
+  if (grade === 6) {
     return {
       ...page(t('g6.catalog.title'), t('g6.catalog.intro')),
-      image: ogImagePath(subject),
+      image: ogImagePath('physics'),
       imageAlt: t('g6.catalog.title'),
       jsonLd: [
         breadcrumbs(origin, [
           { name: SITE_NAME, path: '/' },
           { name: t('nav.physics'), path: '/physics' },
-          { name: t('subject.tabs.grade6'), path },
+          { name: t('grades.name').replace('{{n}}', '6'), path },
         ]),
       ],
     }

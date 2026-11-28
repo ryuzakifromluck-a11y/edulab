@@ -1,14 +1,17 @@
-import { FlaskConical, GraduationCap, Microscope, Search, X } from 'lucide-react'
+import { FlaskConical, Microscope, Search, X } from 'lucide-react'
 import { lazy, Suspense, useMemo, useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageLoader } from '../components/PageLoader'
 import { Grade6Catalog } from '../components/grade6/Grade6Catalog'
+import { GradeMenuTab } from '../components/grades/GradeMenuTab'
+import { GradeSoon } from '../components/grades/GradeSoon'
 import { ExperimentCard } from '../components/ExperimentCard'
 import { Segmented } from '../components/lab/controls'
 import { Button, Container } from '../components/ui/primitives'
 import { SUBJECT_STYLE } from '../components/ui/subjectStyle'
 import { CATEGORIES, DIFFICULTY_RANK, experimentsBySubject, type Difficulty, type Subject } from '../data/experiments'
+import { gradePath, type Grade } from '../data/grades'
 import { clsx } from 'clsx'
 
 type DurationFilter = 'any' | 'short' | 'medium' | 'long'
@@ -16,23 +19,25 @@ type SortKey = 'recommended' | 'title' | 'duration' | 'difficulty'
 type StatusFilter = 'all' | 'available' | 'planned'
 
 // The original laboratory runtimes from public/vlab/ and public/vlab-physics/, shown in a same-site iframe.
+const Grade7ChemCatalog = lazy(() => import('../components/grade7/Grade7ChemCatalog'))
 const ChemistryLab = lazy(() => import('../components/virtualLab/OriginalLab'))
 const PhysicsLab = lazy(() => import('../components/virtualLab/PhysicsLab'))
 
-export type SubjectTab = 'experiments' | 'grade6' | 'lab'
+export type SubjectTab = 'experiments' | 'grade' | 'lab'
 
 /** Subjects with a Virtual Laboratory tab next to their experiments. */
 const SUBJECT_TABS: Partial<Record<Subject, SubjectTab[]>> = {
-  chemistry: ['experiments', 'lab'],
-  physics: ['experiments', 'grade6', 'lab'],
+  chemistry: ['experiments', 'grade', 'lab'],
+  physics: ['experiments', 'grade', 'lab'],
+  biology: ['experiments', 'grade'],
 }
 
-const tabPath = (subject: Subject, tab: SubjectTab) => (tab === 'experiments' ? `/${subject}` : tab === 'grade6' ? `/${subject}/grade-6` : `/${subject}/${tab}`)
+const tabPath = (subject: Subject, tab: SubjectTab, grade: Grade) => (tab === 'experiments' ? `/${subject}` : tab === 'grade' ? gradePath(subject, grade) : `/${subject}/${tab}`)
 
 const matchesDuration = (d: number, f: DurationFilter) =>
   f === 'any' || (f === 'short' && d <= 15) || (f === 'medium' && d > 15 && d <= 25) || (f === 'long' && d > 25)
 
-export default function SubjectPage({ subject, tab = 'experiments' }: { subject: Subject; tab?: SubjectTab }) {
+export default function SubjectPage({ subject, tab = 'experiments', grade = 6 }: { subject: Subject; tab?: SubjectTab; grade?: Grade }) {
   const { t } = useTranslation()
   const tabs = SUBJECT_TABS[subject]
   const activeTab = tabs?.includes(tab) ? tab : 'experiments'
@@ -93,13 +98,25 @@ export default function SubjectPage({ subject, tab = 'experiments' }: { subject:
   const filtersActive = q || category !== 'all' || difficulty !== 'any' || duration !== 'any' || status !== 'all'
   const selectClass = 'h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink'
 
-  if (activeTab === 'grade6') {
+  if (activeTab === 'grade') {
+    // Grade 6 physics and Grade 7 chemistry are built so far.
+    const physics6 = subject === 'physics' && grade === 6
+    const chemistry7 = subject === 'chemistry' && grade === 7
+    const title = physics6 ? t('g6.catalog.title') : t('grades.title', { n: grade, subject: t(`nav.${subject}`) })
     return (
       <>
-        <h1 className="sr-only">{t('g6.catalog.title')}</h1>
-        {tabs && <SubjectTabs subject={subject} tabs={tabs} active={activeTab} />}
-        <section {...tabPanelProps('grade6')} aria-label={t('g6.catalog.title')}>
-          <Grade6Catalog />
+        <h1 className="sr-only">{title}</h1>
+        {tabs && <SubjectTabs subject={subject} tabs={tabs} active={activeTab} grade={grade} />}
+        <section {...tabPanelProps('grade')} aria-label={title}>
+          {physics6 ? (
+            <Grade6Catalog />
+          ) : chemistry7 ? (
+            <Suspense fallback={<PageLoader />}>
+              <Grade7ChemCatalog />
+            </Suspense>
+          ) : (
+            <GradeSoon subject={subject} grade={grade} />
+          )}
         </section>
       </>
     )
@@ -291,20 +308,20 @@ const tabId = (tab: SubjectTab) => `subject-tab-${tab}`
 const panelId = (tab: SubjectTab) => `subject-panel-${tab}`
 const tabPanelProps = (tab: SubjectTab) => ({ role: 'tabpanel', id: panelId(tab), 'aria-labelledby': tabId(tab), tabIndex: -1 })
 
-const TAB_ICON = { experiments: FlaskConical, grade6: GraduationCap, lab: Microscope } as const
+const TAB_ICON = { experiments: FlaskConical, lab: Microscope } as const
 
 /**
  * Experiments | Virtual Laboratory switcher (WAI-ARIA tabs). Each tab has its own URL (/chemistry
  * and /chemistry/lab) so the lab can be linked; arrow keys, Home and End move between tabs.
  */
-function SubjectTabs({ subject, tabs, active }: { subject: Subject; tabs: SubjectTab[]; active: SubjectTab }) {
+function SubjectTabs({ subject, tabs, active, grade }: { subject: Subject; tabs: SubjectTab[]; active: SubjectTab; grade?: Grade }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const style = SUBJECT_STYLE[subject]
 
   const go = (tab: SubjectTab) => {
-    if (tab !== active) navigate(tabPath(subject, tab), { preventScrollReset: true })
+    if (tab !== active) navigate(tabPath(subject, tab, grade ?? 6), { preventScrollReset: true })
   }
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = tabs.indexOf(active)
@@ -318,11 +335,31 @@ function SubjectTabs({ subject, tabs, active }: { subject: Subject; tabs: Subjec
 
   return (
     <div className="sticky top-16 z-20 border-b border-line bg-bg/90 backdrop-blur">
-      <Container>
+      <Container className="relative">
         <div role="tablist" aria-label={t('subject.tabs.label', { subject: t(`nav.${subject}`) })} className="flex gap-1" onKeyDown={onKeyDown}>
           {tabs.map((tab, i) => {
-            const Icon = TAB_ICON[tab]
             const selected = tab === active
+            const className = clsx(
+              '-mb-px inline-flex items-center gap-2 border-b-2 px-2.5 py-3 text-sm sm:px-4 font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand',
+              selected ? clsx('border-current', style.ink) : 'border-transparent text-muted hover:text-ink',
+            )
+            if (tab === 'grade') {
+              return (
+                <GradeMenuTab
+                  key={tab}
+                  subject={subject}
+                  ref={(el) => {
+                    refs.current[i] = el
+                  }}
+                  id={tabId(tab)}
+                  panelId={panelId(tab)}
+                  selected={selected}
+                  current={selected ? grade : undefined}
+                  className={className}
+                />
+              )
+            }
+            const Icon = TAB_ICON[tab]
             return (
               <button
                 key={tab}
@@ -336,10 +373,7 @@ function SubjectTabs({ subject, tabs, active }: { subject: Subject; tabs: Subjec
                 aria-controls={panelId(tab)}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => go(tab)}
-                className={clsx(
-                  '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand',
-                  selected ? clsx('border-current', style.ink) : 'border-transparent text-muted hover:text-ink',
-                )}
+                className={className}
               >
                 <Icon className="h-4 w-4" aria-hidden />
                 {t(`subject.tabs.${tab}`)}

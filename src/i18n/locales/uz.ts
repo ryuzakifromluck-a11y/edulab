@@ -336,7 +336,7 @@ const uz = {
     },
   },
   subject: {
-    tabs: { label: '{{subject}} boʻlimlari', experiments: 'Tajribalar', grade6: '6-sinf', lab: 'Virtual laboratoriya' },
+    tabs: { label: '{{subject}} boʻlimlari', experiments: 'Tajribalar', grade: 'Sinf', lab: 'Virtual laboratoriya' },
     physics: {
       title: 'Fizika laboratoriyasi',
       intro: 'Harakat, kuchlar, elektr, toʻlqinlar, yorugʻlik va issiqlikni oʻrganing. Har bir fizika tajribasi asosiy tenglamalar bilan boshqariladi — siz fizika qonunlari bashorat qilgan narsani koʻrasiz.',
@@ -4126,6 +4126,7 @@ const uz = {
     reload: 'Sahifani qayta yuklash',
     home: 'Bosh sahifaga',
   },
+  grades: { count: 'Tajribalar: {{total}}', choose: 'Sinfni tanlang', name: '{{n}}-sinf', title: '{{n}}-sinf: {{subject}}', back: 'Barcha tajribalar', soon: 'Tez orada', soonText: '{{n}}-sinf tajribalari hali tayyor emas. Ular darslik asosida shu yerga qoʻshiladi.', openSix: '6-sinfni ochish' },
   g6: g6Uz.g6,
 }
 
