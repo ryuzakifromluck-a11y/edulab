@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { Subject } from '../../data/experiments'
-import { gradeCount, GRADES, gradePath, type Grade } from '../../data/grades'
+import { gradeCount, gradePath, gradesFor, type Grade } from '../../data/grades'
 import { SUBJECT_STYLE } from '../ui/subjectStyle'
 import { clsx } from 'clsx'
 
@@ -22,12 +22,13 @@ interface Props {
 }
 
 /**
- * The "Grade" tab: pointing at it (or clicking, tapping or pressing ↓) shows grades 6–11 in
- * order, so a grade is chosen from the menu rather than by opening the tab first.
+ * The "Grade" tab: pointing at it (or clicking, tapping or pressing ↓) shows the subject's
+ * grades in order, so a grade is chosen from the menu rather than by opening the tab first.
  */
 export function GradeMenuTab({ subject, ref, id, panelId, selected, current, className }: Props) {
   const { t } = useTranslation()
   const style = SUBJECT_STYLE[subject]
+  const grades = gradesFor(subject)
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const timer = useRef<number>(undefined)
@@ -78,7 +79,7 @@ export function GradeMenuTab({ subject, ref, id, panelId, selected, current, cla
         const items = links()
         const i = items.indexOf(document.activeElement as HTMLAnchorElement)
         const step = e.key === 'ArrowDown' ? 1 : -1
-        items[i < 0 ? GRADES.indexOf(current ?? 6) : (i + step + items.length) % items.length]?.focus()
+        items[i < 0 ? grades.indexOf(current ?? grades[0]) : (i + step + items.length) % items.length]?.focus()
       })
       return
     }
@@ -137,8 +138,8 @@ export function GradeMenuTab({ subject, ref, id, panelId, selected, current, cla
       >
         <div className="rounded-2xl border border-line bg-surface p-3 shadow-2xl">
           <p className="px-1 pb-2 text-xs font-semibold tracking-wide text-muted uppercase">{t('grades.choose')}</p>
-          <ul aria-label={t('grades.choose')} className="grid grid-cols-3 gap-2 md:grid-cols-6">
-            {GRADES.map((grade) => {
+          <ul aria-label={t('grades.choose')} className={clsx('grid grid-cols-3 gap-2', grades.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-6')}>
+            {grades.map((grade) => {
               const count = gradeCount(subject, grade)
               const here = grade === current
               return (

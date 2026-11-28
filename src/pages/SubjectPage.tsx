@@ -11,7 +11,7 @@ import { Segmented } from '../components/lab/controls'
 import { Button, Container } from '../components/ui/primitives'
 import { SUBJECT_STYLE } from '../components/ui/subjectStyle'
 import { CATEGORIES, DIFFICULTY_RANK, experimentsBySubject, type Difficulty, type Subject } from '../data/experiments'
-import { gradePath, type Grade } from '../data/grades'
+import { gradePath, gradesFor, type Grade } from '../data/grades'
 import { clsx } from 'clsx'
 
 type DurationFilter = 'any' | 'short' | 'medium' | 'long'
@@ -321,7 +321,7 @@ function SubjectTabs({ subject, tabs, active, grade }: { subject: Subject; tabs:
   const style = SUBJECT_STYLE[subject]
 
   const go = (tab: SubjectTab) => {
-    if (tab !== active) navigate(tabPath(subject, tab, grade ?? 6), { preventScrollReset: true })
+    if (tab !== active) navigate(tabPath(subject, tab, grade ?? gradesFor(subject)[0]), { preventScrollReset: true })
   }
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = tabs.indexOf(active)

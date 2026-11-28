@@ -224,7 +224,7 @@ export function resolvePageMeta(pathname: string, t: Translate, origin: string, 
     return { ...page(title, description), image: ogImagePath('chemistry'), imageAlt: title, noindex: true }
   }
   const gradeSubject = SUBJECTS.find((s) => s === subject)
-  const grade = gradeSubject && !rest.length ? gradeFromSegment(second) : undefined
+  const grade = gradeSubject && !rest.length ? gradeFromSegment(gradeSubject, second) : undefined
   if (gradeSubject && grade && !(gradeSubject === 'physics' && grade === 6)) {
     // Nothing to find there yet: titled, but kept out of search.
     const title = t('grades.title').replace('{{n}}', String(grade)).replace('{{subject}}', t(`nav.${gradeSubject}`))
