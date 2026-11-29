@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { Subject } from '../../data/experiments'
-import { gradeCount, gradePath, gradesFor, type Grade } from '../../data/grades'
+import { gradeCount, gradeLessons, gradePath, gradesFor, type Grade } from '../../data/grades'
 import { SUBJECT_STYLE } from '../ui/subjectStyle'
 import { clsx } from 'clsx'
 
@@ -140,7 +140,9 @@ export function GradeMenuTab({ subject, ref, id, panelId, selected, current, cla
           <p className="px-1 pb-2 text-xs font-semibold tracking-wide text-muted uppercase">{t('grades.choose')}</p>
           <ul aria-label={t('grades.choose')} className={clsx('grid grid-cols-3 gap-2', grades.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-6')}>
             {grades.map((grade) => {
-              const count = gradeCount(subject, grade)
+              const lessons = gradeLessons(subject, grade)
+              const experiments = gradeCount(subject, grade)
+              const count = lessons || experiments
               const here = grade === current
               return (
                 <li key={grade}>
@@ -164,7 +166,7 @@ export function GradeMenuTab({ subject, ref, id, panelId, selected, current, cla
                     </span>
                     <span>
                       <span className={clsx('block text-xs font-semibold', count ? 'text-ink' : 'text-muted')}>{t('grades.name', { n: grade })}</span>
-                      <span className={clsx('block text-[11px] leading-tight', count ? style.ink : 'text-muted')}>{count ? t('grades.count', { total: count }) : t('grades.soon')}</span>
+                      <span className={clsx('block text-[11px] leading-tight', count ? style.ink : 'text-muted')}>{count ? t(lessons ? 'grades.lessons' : 'grades.count', { total: count }) : t('grades.soon')}</span>
                     </span>
                   </Link>
                 </li>

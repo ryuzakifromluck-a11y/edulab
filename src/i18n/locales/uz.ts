@@ -4126,7 +4126,7 @@ const uz = {
     reload: 'Sahifani qayta yuklash',
     home: 'Bosh sahifaga',
   },
-  grades: { count: 'Tajribalar: {{total}}', choose: 'Sinfni tanlang', name: '{{n}}-sinf', title: '{{n}}-sinf: {{subject}}', back: 'Barcha tajribalar', soon: 'Tez orada', soonText: '{{n}}-sinf tajribalari hali tayyor emas. Ular darslik asosida shu yerga qoʻshiladi.', openSix: '6-sinfni ochish' },
+  grades: { count: 'Tajribalar: {{total}}', lessons: 'Darslar: {{total}}', choose: 'Sinfni tanlang', name: '{{n}}-sinf', title: '{{n}}-sinf: {{subject}}', back: 'Barcha tajribalar', soon: 'Tez orada', soonText: '{{n}}-sinf tajribalari hali tayyor emas. Ular darslik asosida shu yerga qoʻshiladi.', openSix: '6-sinfni ochish' },
   g6: g6Uz.g6,
 }
 

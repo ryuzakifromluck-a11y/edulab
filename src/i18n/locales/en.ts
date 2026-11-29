@@ -4123,7 +4123,7 @@ const en = {
     reload: 'Reload page',
     home: 'Back to home',
   },
-  grades: { count: 'Experiments: {{total}}', choose: 'Choose a grade', name: 'Grade {{n}}', title: 'Grade {{n}} {{subject}}', back: 'All experiments', soon: 'Coming soon', soonText: 'The experiments for Grade {{n}} are not ready yet. They will be added here, following the textbook.', openSix: 'Open Grade 6' },
+  grades: { count: 'Experiments: {{total}}', lessons: 'Lessons: {{total}}', choose: 'Choose a grade', name: 'Grade {{n}}', title: 'Grade {{n}} {{subject}}', back: 'All experiments', soon: 'Coming soon', soonText: 'The experiments for Grade {{n}} are not ready yet. They will be added here, following the textbook.', openSix: 'Open Grade 6' },
   g6: g6En.g6,
 }
 
