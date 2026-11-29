@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useLocation, useParams } from 'react-router-dom'
 import { ActivityView, Panel, Quiz } from '../components/grade7/activities'
 import { useTri } from '../components/grade7/useTri'
 import { Badge, ButtonLink, Container } from '../components/ui/primitives'
@@ -12,6 +13,11 @@ export default function Grade7LessonPage() {
   const { lesson: id = '' } = useParams()
   const s = useTri()
   const lesson = findLesson(id)
+  const { hash } = useLocation()
+  // The page is loaded on demand, so the app's own jump to the anchor can run before it exists.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash, id])
   if (!lesson) return <NotFoundPage />
   const chapter = chapterOf(lesson.id)!
   const at = chapter.lessons.indexOf(lesson)

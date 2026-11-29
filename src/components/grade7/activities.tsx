@@ -210,7 +210,12 @@ export function ActivityView({ activity }: { activity: Activity }) {
     case 'order':
       return <OrderTask activity={activity} />
     case 'lab':
-      return <LabTask activity={activity} />
+      // The anchor lets a library card open the lesson at this experiment, below the sticky header.
+      return (
+        <div id={activity.preset} className="scroll-mt-20">
+          <LabTask activity={activity} />
+        </div>
+      )
     case 'separate':
       return (
         <Panel title={s(activity.title)}>

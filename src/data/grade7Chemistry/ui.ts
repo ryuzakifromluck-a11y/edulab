@@ -11,6 +11,7 @@ export const UI = {
   topic: ['Topic', 'Mavzu', 'Тема'],
   page: ['Textbook page', 'Darslik beti', 'Стр. учебника'],
   practical: ['Practical work', 'Amaliy mashgʻulot', 'Практическая работа'],
+  labCards: ['Grade 7 virtual lab experiments', '7-sinf virtual laboratoriya tajribalari', 'Опыты виртуальной лаборатории, 7 класс'],
   lab: ['Virtual lab', 'Virtual laboratoriya', 'Виртуальная лаборатория'],
   open: ['Open lesson', 'Darsni ochish', 'Открыть урок'],
   back: ['All lessons', 'Barcha darslar', 'Все уроки'],

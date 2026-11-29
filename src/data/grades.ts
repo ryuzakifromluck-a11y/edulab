@@ -13,6 +13,12 @@ export const gradePath = (subject: Subject, grade: Grade) => `/${subject}/grade-
 /** Textbook lessons of a grade whose course is built as lessons rather than as experiments. */
 export const gradeLessons = (subject: Subject, grade: Grade) => (subject === 'chemistry' && grade === 7 ? Object.keys(LESSON_TITLES).length : 0)
 
+/**
+ * Virtual-lab experiments inside a subject's textbook lessons; they are not in the experiment
+ * catalogue. A plain number keeps the lessons out of the subject page's download; a test checks it.
+ */
+export const lessonExperiments = (subject: Subject) => (subject === 'chemistry' ? 27 : 0)
+
 /** Experiments ready for a grade of a subject. With no lessons either, the grade is still to come. */
 export const gradeCount = (subject: Subject, grade: Grade) => EXPERIMENTS.filter((e) => e.subject === subject && e.grade === grade && e.status === 'available').length
 

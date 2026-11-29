@@ -7,6 +7,7 @@ import { CHAPTER5_LESSONS, CHAPTER5_TITLE } from './chapter5.ts'
 import { CHAPTER6_LESSONS, CHAPTER6_TITLE } from './chapter6.ts'
 import { CHAPTER7_LESSONS, CHAPTER7_TITLE } from './chapter7.ts'
 import { CHAPTER8_LESSONS, CHAPTER8_TITLE } from './chapter8.ts'
+import type { Activity, Lesson } from './types.ts'
 
 export const CHAPTERS = [
   { title: CHAPTER1_TITLE, lessons: CHAPTER1_LESSONS },
@@ -21,6 +22,13 @@ export const CHAPTERS = [
 
 export const ALL_LESSONS = CHAPTERS.flatMap((chapter) => chapter.lessons)
 
+export type LabActivity = Extract<Activity, { kind: 'lab' }>
+
+/** Every virtual-lab experiment with the lesson it belongs to. */
+export const LAB_EXPERIMENTS = ALL_LESSONS.flatMap((lesson) => lesson.activities.filter((a): a is LabActivity => a.kind === 'lab').map((lab) => ({ lesson, lab })))
+
 export const findLesson = (id: string) => ALL_LESSONS.find((lesson) => lesson.id === id)
 export const chapterOf = (id: string) => CHAPTERS.find((chapter) => chapter.lessons.some((lesson) => lesson.id === id))
 export const lessonPath = (id: string) => `/chemistry/grade-7/${id}`
+/** The lesson, scrolled to one of its experiments. */
+export const labExperimentPath = (lesson: Lesson, lab: LabActivity) => `${lessonPath(lesson.id)}#${lab.preset}`

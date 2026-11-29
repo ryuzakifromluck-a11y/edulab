@@ -11,7 +11,7 @@ import { Segmented } from '../components/lab/controls'
 import { Button, Container } from '../components/ui/primitives'
 import { SUBJECT_STYLE } from '../components/ui/subjectStyle'
 import { CATEGORIES, DIFFICULTY_RANK, experimentsBySubject, type Difficulty, type Subject } from '../data/experiments'
-import { gradePath, gradesFor, type Grade } from '../data/grades'
+import { gradePath, gradesFor, lessonExperiments, type Grade } from '../data/grades'
 import { clsx } from 'clsx'
 
 type DurationFilter = 'any' | 'short' | 'medium' | 'long'
@@ -20,6 +20,7 @@ type StatusFilter = 'all' | 'available' | 'planned'
 
 // The original laboratory runtimes from public/vlab/ and public/vlab-physics/, shown in a same-site iframe.
 const Grade7ChemCatalog = lazy(() => import('../components/grade7/Grade7ChemCatalog'))
+const Grade7LabCards = lazy(() => import('../components/grade7/Grade7LabCards'))
 const ChemistryLab = lazy(() => import('../components/virtualLab/OriginalLab'))
 const PhysicsLab = lazy(() => import('../components/virtualLab/PhysicsLab'))
 
@@ -96,7 +97,15 @@ export default function SubjectPage({ subject, tab = 'experiments', grade = 6 }:
   // Once every experiment of a subject is built, the status filter and the "planned" note have nothing to say.
   const hasPlanned = available.length < all.length
   const filtersActive = q || category !== 'all' || difficulty !== 'any' || duration !== 'any' || status !== 'all'
+  // Experiments inside textbook lessons have no category, difficulty or duration, so those filters hide them.
+  const showLessonCards = lessonExperiments(subject) > 0 && category === 'all' && difficulty === 'any' && duration === 'any' && status !== 'planned'
   const selectClass = 'h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink'
+
+  const emptyBox = (
+    <div className="mt-4 rounded-2xl border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
+      {t('library.empty')}
+    </div>
+  )
 
   if (activeTab === 'grade') {
     // Grade 6 physics and Grade 7 chemistry are built so far.
@@ -155,7 +164,7 @@ export default function SubjectPage({ subject, tab = 'experiments', grade = 6 }:
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             <div>
               <dt className="text-xs text-muted">{t('subject.availableNow')}</dt>
-              <dd className="tabular text-2xl font-semibold text-ink">{available.length}</dd>
+              <dd className="tabular text-2xl font-semibold text-ink">{available.length + lessonExperiments(subject)}</dd>
             </div>
             {hasPlanned && (
               <div>
@@ -285,16 +294,19 @@ export default function SubjectPage({ subject, tab = 'experiments', grade = 6 }:
               )}
             </div>
 
-            {results.length ? (
+            {results.length > 0 && (
               <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {results.map((e) => (
                   <ExperimentCard key={e.id} experiment={e} />
                 ))}
               </div>
+            )}
+            {showLessonCards ? (
+              <Suspense fallback={<PageLoader />}>
+                <Grade7LabCards query={q} empty={results.length ? null : emptyBox} />
+              </Suspense>
             ) : (
-              <div className="mt-4 rounded-2xl border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
-                {t('library.empty')}
-              </div>
+              !results.length && emptyBox
             )}
             {hasPlanned && <p className="mt-6 text-xs text-faint">{t('library.plannedNote')}</p>}
           </Container>
