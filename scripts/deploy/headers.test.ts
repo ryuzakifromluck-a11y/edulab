@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { parseHeaders, readHeaderRules, vercelJsonHeaders, vercelRouteSrc } from './headers.mjs'
 
@@ -42,7 +43,7 @@ describe('vercel-output.mjs', () => {
     try {
       mkdirSync(join(out, 'static/physics'), { recursive: true })
       for (const f of ['index.html', 'about.html', 'physics.html', 'physics/pendulum.html']) writeFileSync(join(out, 'static', f), '<!doctype html>')
-      const script = new URL('./vercel-output.mjs', import.meta.url).pathname
+      const script = fileURLToPath(new URL('./vercel-output.mjs', import.meta.url))
       execFileSync(process.execPath, [script, out], { stdio: 'pipe' })
       const config = JSON.parse(readFileSync(join(out, 'config.json'), 'utf8'))
       expect(config.version).toBe(3)
