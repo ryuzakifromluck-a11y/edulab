@@ -19,7 +19,10 @@ export default defineConfig({
   forbidOnly: CI,
   // One retry in CI only, and a retried pass is still reported as "flaky" in the HTML report.
   retries: CI ? 1 : 0,
-  workers: CI ? 2 : undefined,
+  // Every test browser draws its 3D scene in software (SwiftShader), which is CPU-heavy. Playwright's
+  // default (half the CPU threads) overloads ordinary PCs and pages miss their load timeouts, so use 2
+  // everywhere. Faster machines can pass --workers=N.
+  workers: 2,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: CI

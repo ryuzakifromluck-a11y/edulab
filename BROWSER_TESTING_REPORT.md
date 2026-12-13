@@ -93,7 +93,7 @@ The list of allowed console errors is **empty**. Warnings are recorded in each f
 - Pinned versions: `@playwright/test` is exactly 1.63.0 and CI uses the `mcr.microsoft.com/playwright:v1.63.0-noble` image. The workflow fails early if the two versions ever differ. WebGL is always SwiftShader, so a GPU difference can't change the result.
 - Fixed viewport, locale, timezone and colour scheme. Service workers are blocked so a cached bundle can't hide a broken one. Each test gets a new browser context.
 - CI allows one retry, and Playwright still reports any test that passed only on retry as **flaky** in the summary. Locally there are no retries.
-- The suite ran 3 full times locally with 4 workers: 126/126 every time, 0 flaky, about 3.2–3.6 minutes per run.
+- The suite ran 3 full times locally (4 CPU cores, Playwright's default of 2 workers): 126/126 every time, 0 flaky, about 3.2–3.6 minutes per run.
 
 ## 7. Verification results (this working tree)
 
@@ -182,6 +182,7 @@ The list of allowed console errors is **empty**. Warnings are recorded in each f
 - **Tutor button overlap (roadmap C5).** The controls check uses the keyboard, so the "Ask the tutor" button covering the bottom of the settings panel doesn't affect results. The overlap is still there and isn't tested here. It's a UI fix for C5.
 - **Service worker and offline mode** aren't covered, because service workers are blocked on purpose for isolation. A separate test could cover them later.
 - **The DNA extraction check is specific to that experiment** (`e2e/recipes.ts`). A future procedure-style lab whose readings only appear mid-run will need a similar small recipe, and the generic check fails clearly until it has one.
+- **Local parallelism is capped at 2 workers.** The first Windows run used Playwright's default of 8 browsers at once. Because every browser renders 3D in software, the PC was overloaded, and 29 tests timed out waiting for pages to load. The failures were spread across random experiments and weren't app errors. Run with `--workers=N` to use more on a fast machine.
 - **The catalogue count is a guard.** If an experiment is added or removed, the "exactly 34" test fails on purpose. Update the number when that happens.
 
 ## 9. How to run locally
