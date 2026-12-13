@@ -95,9 +95,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Pull requests run the browser tests from pr.yml; here they run for main (and on demand),
+  # so other branch pushes do not run the same ~5 minute suite twice.
+  e2e:
+    name: Browser tests
+    needs: install
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/e2e.yml
+
   deploy:
     name: Deploy to Vercel
-    needs: [lint, typecheck, test, build]
+    # A production deploy waits for the browser tests too, so a broken lab never ships.
+    needs: [lint, typecheck, test, build, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20

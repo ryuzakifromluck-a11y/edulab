@@ -12,6 +12,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:summary": "node scripts/e2e-summary.mjs",
     "typecheck": "tsc -b",
     "analytics:server": "node server/analytics-server.mjs",
     "og:images": "node scripts/og/generate.mjs",
@@ -39,6 +42,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.20.5",
     "@types/pg": "^8.23.1",

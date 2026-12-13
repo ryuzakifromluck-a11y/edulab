@@ -13,6 +13,12 @@ permissions:
   pull-requests: write
 
 jobs:
+  # Runs next to the checks below and reports as its own PR check, with the HTML report,
+  # screenshots and traces attached to the run.
+  e2e:
+    name: Browser tests
+    uses: ./.github/workflows/e2e.yml
+
   checks:
     name: Lint, typecheck, test & build
     runs-on: ubuntu-latest
