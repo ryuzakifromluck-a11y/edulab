@@ -7,7 +7,6 @@ const PAGES: { path: string; heading: string }[] = [
   { path: '/physics', heading: t.subject.physics.title },
   { path: '/chemistry', heading: t.subject.chemistry.title },
   { path: '/biology', heading: t.subject.biology.title },
-  { path: '/chemistry/items', heading: t.subject.chemistry.title },
   { path: '/about', heading: t.about.title },
   { path: '/impact', heading: t.impact.title },
   { path: '/login', heading: t.auth.loginTitle },
@@ -45,27 +44,10 @@ for (const subject of ['physics', 'chemistry', 'biology'] as const) {
   })
 }
 
-test('lab equipment page shows the catalogue and its search filters it', async ({ page }) => {
+test('old lab equipment link goes to the Chemistry page', async ({ page }) => {
   await page.goto('/chemistry/items')
-  await expect(page.getByRole('tab', { name: t.subject.tabs.items })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByRole('heading', { level: 2, name: t.chemItems.title })).toBeVisible()
-  const grid = page.getByRole('list', { name: t.chemItems.gridLabel })
-  const items = grid.getByRole('listitem')
-  await expect(items.first()).toBeVisible()
-  const total = await items.count()
-  expect(total, 'catalogue has items').toBeGreaterThan(20)
-  const search = page.getByRole('searchbox', { name: t.chemItems.search })
-  await search.fill('beaker')
-  await expect.poll(() => items.count(), { message: 'search narrows the catalogue' }).toBeLessThan(total)
-  await expect(items.first()).toContainText(/beaker/i)
-  await search.fill('')
-  await expect.poll(() => items.count()).toBe(total)
-  // Switching tabs keeps working in both directions.
-  await page.getByRole('tab', { name: t.subject.tabs.experiments }).click()
   await expect(page).toHaveURL(/\/chemistry$/)
-  await page.getByRole('tab', { name: t.subject.tabs.items }).click()
-  await expect(page).toHaveURL(/\/chemistry\/items$/)
-  await expect(page.getByRole('heading', { level: 2, name: t.chemItems.title })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: t.subject.chemistry.title })).toBeVisible()
 })
 
 test('account page asks a signed-out visitor to sign in', async ({ page }) => {
