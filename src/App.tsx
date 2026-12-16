@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import HomePage from './pages/HomePage'
 import RouteErrorPage from './pages/RouteErrorPage'
@@ -25,7 +25,8 @@ const router = createBrowserRouter([
       { path: '/physics', element: <SubjectPage subject="physics" /> },
       { path: '/physics/:id', element: <ExperimentRoute subject="physics" /> },
       { path: '/chemistry', element: <SubjectPage subject="chemistry" /> },
-      { path: '/chemistry/items', element: <SubjectPage subject="chemistry" tab="items" /> },
+      // The Lab equipment tab was removed; keep old links working.
+      { path: '/chemistry/items', element: <Navigate to="/chemistry" replace /> },
       { path: '/chemistry/:id', element: <ExperimentRoute subject="chemistry" /> },
       { path: '/biology', element: <SubjectPage subject="biology" /> },
       { path: '/biology/:id', element: <ExperimentRoute subject="biology" /> },
